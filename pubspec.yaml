@@ -50,6 +50,8 @@ dependencies:
   http: ^1.6.0
   connectivity_plus: ^7.3.1
   adaptive_platform_ui: ^1.0.2
+  sqlite3: ^3.9.1
+  path_provider: ^2.1.6
 
 
 # El paquete publicado usa un build.gradle incompatible con AGP 9/Gradle 9.
@@ -83,8 +85,8 @@ flutter:
     - assets/icons/custom_location_icons/
     - assets/icons/wifi_off/
     - assets/data/
-    - assets/data/ubications/
     - assets/fonts/
+    - assets/data/db/movilidadIntegrada.db
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
