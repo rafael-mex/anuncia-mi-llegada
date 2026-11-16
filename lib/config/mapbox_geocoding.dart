@@ -37,8 +37,18 @@ String _formatMapboxPlace(Map<String, dynamic> feature) {
   return parts.join(', ');
 }
 
-Future<String> reverseGeocode(double latitude, double longitude) async {
-  if (mapboxAccessToken.isEmpty) return '';
+/// Convierte [latitude]/[longitude] en una dirección legible.
+///
+/// Devuelve `null` cuando no se pudo resolver la dirección (token ausente,
+/// sin conexión, timeout o respuesta inválida) y `''` cuando Mapbox respondió
+/// pero sin resultados. Nunca devuelve las coordenadas: quien llama decide qué
+/// hacer ante un fallo para no enviar coordenadas crudas al usuario.
+Future<String?> reverseGeocode(
+  double latitude,
+  double longitude, {
+  Duration timeout = const Duration(seconds: 8),
+}) async {
+  if (mapboxAccessToken.isEmpty) return null;
 
   final uri = Uri.parse(
     '$mapboxGeocodingBaseUrl/$longitude,$latitude.json'
@@ -46,12 +56,12 @@ Future<String> reverseGeocode(double latitude, double longitude) async {
   );
 
   try {
-    final response = await http.get(uri);
+    final response = await http.get(uri).timeout(timeout);
     if (response.statusCode != 200) {
       debugPrint(
         'Mapbox geocoding devolvió ${response.statusCode}: ${response.body}',
       );
-      return '';
+      return null;
     }
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
@@ -67,7 +77,7 @@ Future<String> reverseGeocode(double latitude, double longitude) async {
     debugPrint(
       "Parece que hubo un error al obtener tu dirección ;( : $e",
     );
-    return '';
+    return null;
   }
 }
 
