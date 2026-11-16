@@ -1,3 +1,4 @@
+import 'package:anuncia_mi_llegada/data/models/mi_model.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/icons/map_icon.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/selector_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/selector/selector_widget.dart';
@@ -28,90 +29,101 @@ void main() {
   for (final device in _devices.entries) {
     final (screen, insets) = device.value;
 
-    testWidgets('El layout de la pantalla de selección se adapta a ${device.key}', (
-      WidgetTester tester,
-    ) async {
-      tester.view
-        ..physicalSize = screen * 3
-        ..devicePixelRatio = 3
-        ..padding = FakeViewPadding(
-          top: insets.top * 3,
-          bottom: insets.bottom * 3,
-        );
-      addTearDown(tester.view.reset);
+    testWidgets(
+      'El layout de la pantalla de selección se adapta a ${device.key}',
+      (WidgetTester tester) async {
+        tester.view
+          ..physicalSize = screen * 3
+          ..devicePixelRatio = 3
+          ..padding = FakeViewPadding(
+            top: insets.top * 3,
+            bottom: insets.bottom * 3,
+          );
+        addTearDown(tester.view.reset);
 
-      final errors = <String>[];
-      final previousOnError = FlutterError.onError;
-      FlutterError.onError = (details) => errors.add(
-        details.exceptionAsString(),
-      );
+        final errors = <String>[];
+        final previousOnError = FlutterError.onError;
+        FlutterError.onError = (details) =>
+            errors.add(details.exceptionAsString());
 
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: SelectorScreenLayout(
-              selector: SelectorWidget(
-                selectorsTitle: 'Selecciona un \n medio de transporte:',
-                titleTopOffset: 16,
-                listItems: const [SizedBox(height: 48), SizedBox(height: 48)],
+        await tester.pumpWidget(
+          MaterialApp(
+            home: Scaffold(
+              body: SelectorScreenLayout(
+                selector: SelectorWidget(
+                  step: SelectorStep.transports,
+                  transports: [
+                    TransportsModel(name: 'Metro', lines: const []),
+                    TransportsModel(name: 'Metrobús', lines: const []),
+                  ],
+                  transport: null,
+                  line: null,
+                  avenue: null,
+                  onTransportSelected: (_) {},
+                  onLineSelected: (_) {},
+                  onAvenueSelected: (_) {},
+                  onCustomLocationTap: () {},
+                  onLineOnlySelected: (_) {},
+                  onStationSelected: (line, station) {},
+                ),
               ),
             ),
           ),
-        ),
-      );
-      await tester.pumpAndSettle();
-      FlutterError.onError = previousOnError;
+        );
+        await tester.pumpAndSettle();
+        FlutterError.onError = previousOnError;
 
-      //Ningún RenderFlex puede desbordarse (pintaría las franjas amarillas)
-      expect(errors, isEmpty);
+        //Ningún RenderFlex puede desbordarse (pintaría las franjas amarillas)
+        expect(errors, isEmpty);
 
-      //El contenedor del selector es el único LayoutBuilder dentro de él
-      final selector = tester.getRect(
-        find.descendant(
-          of: find.byType(SelectorWidget),
-          matching: find.byType(LayoutBuilder),
-        ),
-      );
-      final mapIcon = tester.getRect(find.byType(MapIcon));
-      final returnButton = tester.getRect(find.byType(CustomButton));
-      final settingsButton = tester.getRect(find.byType(SettingsButton));
+        //El contenedor del selector es el único LayoutBuilder dentro de él
+        final selector = tester.getRect(
+          find.descendant(
+            of: find.byType(SelectorWidget),
+            matching: find.byType(LayoutBuilder),
+          ),
+        );
+        final mapIcon = tester.getRect(find.byType(MapIcon));
+        final returnButton = tester.getRect(find.byType(CustomButton));
+        final settingsButton = tester.getRect(find.byType(SettingsButton));
 
-      //El contenido vive dentro del área segura de la pantalla
-      final contentBottom = screen.height - insets.bottom;
-      expect(settingsButton.bottom, lessThanOrEqualTo(contentBottom));
+        //El contenido vive dentro del área segura de la pantalla
+        final contentBottom = screen.height - insets.bottom;
+        expect(settingsButton.bottom, lessThanOrEqualTo(contentBottom));
 
-      //El espacio elástico se reparte 50/50 entre el Spacer superior (entre el
-      //ícono del mapa y el selector) y el Spacer inferior (bajo el botón de
-      //ajustes). Ambos miden lo mismo, por lo que el selector queda centrado
-      //entre el header y el footer.
-      final double topSpacer =
-          selector.top - mapIcon.bottom - _selectorSpacing;
-      final double bottomSpacer =
-          contentBottom - settingsButton.bottom - _settingsButtonSpacing;
-      expect(bottomSpacer, closeTo(topSpacer, 2));
+        //El espacio elástico se reparte 50/50 entre el Spacer superior (entre el
+        //ícono del mapa y el selector) y el Spacer inferior (bajo el botón de
+        //ajustes). Ambos miden lo mismo, por lo que el selector queda centrado
+        //entre el header y el footer.
+        final double topSpacer =
+            selector.top - mapIcon.bottom - _selectorSpacing;
+        final double bottomSpacer =
+            contentBottom - settingsButton.bottom - _settingsButtonSpacing;
+        expect(bottomSpacer, closeTo(topSpacer, 2));
 
-      //El botón de ajustes conserva su separación mínima con el borde inferior
-      expect(
-        contentBottom - settingsButton.bottom,
-        greaterThanOrEqualTo(_settingsButtonSpacing),
-      );
+        //El botón de ajustes conserva su separación mínima con el borde inferior
+        expect(
+          contentBottom - settingsButton.bottom,
+          greaterThanOrEqualTo(_settingsButtonSpacing),
+        );
 
-      //El botón de retroceder mantiene 40px de separación arriba y 40px abajo
-      expect(
-        settingsButton.top - returnButton.bottom,
-        _returnButtonSpacing,
-      );
-      expect(
-        returnButton.top - selector.bottom,
-        greaterThanOrEqualTo(_selectorSpacing),
-      );
+        //El botón de retroceder mantiene 40px de separación arriba y 40px abajo
+        expect(settingsButton.top - returnButton.bottom, _returnButtonSpacing);
+        expect(
+          returnButton.top - selector.bottom,
+          greaterThanOrEqualTo(_selectorSpacing),
+        );
 
-      //El selector nunca supera su tamaño de diseño y conserva un alto útil
-      expect(selector.height, lessThanOrEqualTo(_designSelectorHeight));
-      expect(selector.height, greaterThanOrEqualTo(_selectorSpacing * 2 + 100));
+        //El selector nunca supera su tamaño de diseño y conserva un alto útil
+        expect(selector.height, lessThanOrEqualTo(_designSelectorHeight));
+        expect(
+          selector.height,
+          greaterThanOrEqualTo(_selectorSpacing * 2 + 100),
+        );
 
-      //El selector queda horizontalmente centrado
-      expect(selector.center.dx, closeTo(screen.width / 2, 1));
-    });
+        //El selector queda horizontalmente centrado
+        expect(selector.center.dx, closeTo(screen.width / 2, 1));
+      },
+    );
   }
 }
