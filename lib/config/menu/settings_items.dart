@@ -65,16 +65,18 @@ final appSettingsItems = <MenuItem>[
                   alignment: Alignment.center,
                   child: _ThemeSegmentedControl(),
                 ),
-                //------------------
-
-                //Espacio entre grupos
-                const SizedBox(height: 20),
 
                 //Grupo: Icono de la sección
-                Text("Icono de la sección", style: dynamicStyle),
-                Divider(color: dynamicColor, thickness: 1, height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 20.0),
+                  child: Center(
+                    child: Text("Modifica el icono que tiene esta sección: ", 
+                    style: dynamicStyle,
+                    ),
+                  ),
+                ),
 
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
                 Row(
                   children: [
                     Expanded(
