@@ -1,0 +1,53 @@
+import 'package:latlong2/latlong.dart';
+
+import '../../config/preferences/preferences_service.dart';
+import '../models/station_point.dart';
+import 'movilidad_db_repository.dart';
+
+/// Estaciones con coordenadas para la detección de estación cercana.
+class StationsRepository {
+  static const double nearbyStationMaxMeters = 200;
+
+  static const Distance _distance = Distance();
+
+  static Future<List<StationPoint>> loadAllStations() {
+    return MovilidadDbRepository.instance.loadAllStations();
+  }
+
+  /// Estación más cercana a [latitude]/[longitude] dentro de [maxMeters].
+  ///
+  /// Devuelve la [StationPoint] completa (nombre y transporte) para poder
+  /// anunciar el transporte cuando la ubicación coincide con una estación.
+  static Future<StationPoint?> nearestStationWithin({
+    required double latitude,
+    required double longitude,
+    required double maxMeters,
+  }) async {
+    final stations = await loadAllStations();
+    final origin = LatLng(latitude, longitude);
+
+    StationPoint? nearest;
+    var minDistance = double.infinity;
+
+    for (final station in stations) {
+      final distance = _distance.as(
+        LengthUnit.Meter,
+        origin,
+        LatLng(station.latitude, station.longitude),
+      );
+      if (distance < minDistance) {
+        minDistance = distance;
+        nearest = station;
+      }
+    }
+
+    if (minDistance <= maxMeters && nearest != null) {
+      // El nombre de la estación respeta la preferencia del usuario: si decidió
+      // no mostrar instituciones, se anuncia la variante `name_sig`.
+      return nearest.withDisplayName(
+        PreferencesService.willBeShowedInstitutionsName.value,
+      );
+    }
+    return null;
+  }
+}
