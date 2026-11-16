@@ -1,0 +1,198 @@
+﻿transporte,estacion,lineas,lat,lon,fase,fuente,confianza,detalle
+Mexibús,1.ª de Villa,Línea 2,19.632474,-99.093118,2,OSM/Mexibús,alta,1a. de Villa (sim 0.96)
+Mexibús,19 De Septiembre,Línea 1,19.610581,-99.009311,2,OSM/Mexibús,alta,19 de Septiembre (sim 1.00)
+Mexibús,Acuitlapilco,Línea 3,19.429666,-98.938804,2,OSM/Mexibús,alta,Acuitlapilco (sim 1.00)
+Mexibús,Bandera Tultitlán,Línea 2,19.622097,-99.162984,2,OSM/Mexibús,alta,Bandera Tultitlán (sim 1.00)
+Mexibús,Bello Horizonte,Línea 2,19.623511,-99.157416,2,OSM/Mexibús,alta,Bello Horizonte (sim 1.00)
+Mexibús,Bosques del Valle,Línea 2,19.632761,-99.119291,2,OSM/Mexibús,alta,Bosques del Valle (sim 1.00)
+Mexibús,COCEM,Línea 2,19.619855,-99.171582,2,OSM/Mexibús,alta,COCEM (sim 1.00)
+Mexibús,Canteros,Línea 3,19.418580,-98.975685,2,OSM/Mexibús,alta,Canteros (sim 1.00)
+Mexibús,Casa de Morelos,Línea 2,19.599585,-99.035571,2,OSM/Mexibús,alta,Casa de Morelos (sim 1.00)
+Mexibús,Centro Cultural,Línea 2 (Servicio Eléctrico),19.579093,-99.022815,2,OSM/Mexibús,alta,Centro Cultural (sim 1.00)
+Mexibús,Chilpan,Línea 2,19.614671,-99.180808,2,OSM/Mexibús,alta,Chilpan (sim 1.00)
+Mexibús,Ciudad Labor,Línea 2,19.608755,-99.181845,2,OSM/Mexibús,alta,Ciudad Labor (sim 1.00)
+Mexibús,Clínica 76,Línea 4,19.527055,-99.082248,2,OSM/Mexibús,alta,Clínica 76 (sim 1.00)
+Mexibús,Clínica 93,Línea 4,19.551181,-99.051960,2,OSM/Mexibús,alta,Clínica 93 (sim 1.00)
+Mexibús,Coacalco Berriozábal,Línea 2,19.630831,-99.124541,2,OSM/Mexibús,alta,Coacalco Berriozábal (sim 1.00)
+Mexibús,Coacalco Tultepec,Línea 2,19.635152,-99.112922,2,OSM/Mexibús,alta,Coacalco Tultepec (sim 1.00)
+Mexibús,Combustibles,Línea 1 (Servicio AIFA),19.762433,-98.993030,2,OSM/Mexibús,alta,Combustibles (sim 1.00)
+Mexibús,Cuauhtémoc Norte,Línea 1,19.646999,-99.005145,2,OSM/Mexibús,alta,Cuauhtémoc Norte (sim 1.00)
+Mexibús,Cuauhtémoc Sur,Línea 1,19.638008,-99.002638,2,OSM/Mexibús,alta,Cuauhtémoc Sur (sim 1.00)
+Mexibús,DIF,Línea 2,19.613859,-99.061078,2,OSM/Mexibús,alta,DIF (sim 1.00)
+Mexibús,De la Cruz San Mateo,Línea 2,19.626003,-99.147817,2,OSM/Mexibús,alta,De la Cruz-San Mateo (sim 1.00)
+Mexibús,ERO (Estación Retorno Oriente),Línea 2,,,,,sin_resultado,
+Mexibús,Ejido Santo Tomás,Línea 4,19.630178,-99.007739,2,OSM/Mexibús,alta,Ejido Santo Tomás (sim 1.00)
+Mexibús,El Barquito,Línea 3,19.419950,-99.048044,2,OSM/Mexibús,alta,El Barquito (sim 1.00)
+Mexibús,El Carmen,Línea 2,19.608721,-99.054583,2,OSM/Mexibús,alta,El Carmen (sim 1.00)
+Mexibús,El Castillito,Línea 3,19.404269,-99.011804,2,OSM/Mexibús,alta,El Castillito (sim 1.00)
+Mexibús,Ex Hacienda San Felipe,Línea 2,19.633623,-99.116955,2,OSM/Mexibús,alta,Ex Hacienda San Felipe (sim 1.00)
+Mexibús,Fuentes del Valle,Línea 2,19.627985,-99.140139,2,OSM/Mexibús,alta,Fuentes del Valle (sim 1.00)
+Mexibús,Glorieta Militar,Línea 1 (Servicio AIFA),19.749254,-98.977811,2,OSM/Mexibús,alta,Glorieta Militar (sim 1.00)
+Mexibús,Guerrero Chimalli,Línea 3,19.412706,-98.982697,2,OSM/Mexibús,alta,Guerrero Chimalli (sim 1.00)
+Mexibús,Hospital Las Américas,Línea 1,,,,,sin_resultado,
+Mexibús,Héroes Canosas,Línea 2,19.635738,-99.106065,2,OSM/Mexibús,alta,Héroes-Canosas (sim 1.00)
+Mexibús,ISSEMYM,Línea 2,19.606956,-99.051276,2,OSM/Mexibús,alta,ISSEMYM (sim 1.00)
+Mexibús,Izcalli Palomas,Línea 4,19.612575,-99.019309,2,OSM/Mexibús,alta,Izcalli Palomas (sim 1.00)
+Mexibús,Jardines De Morelos,Línea 1,19.601117,-99.015879,2,OSM/Mexibús,alta,Jardines de Morelos (sim 1.00)
+Mexibús,La 5ª Aparición,Línea 4,19.562210,-99.046817,2,OSM/Mexibús,baja,5ta. Aparición (sim 0.86)
+Mexibús,La Quebrada,Línea 2,19.591884,-99.188165,2,OSM/Mexibús,alta,La Quebrada (sim 1.00)
+Mexibús,Lago de Chapala,Línea 3,19.411873,-99.027369,2,OSM/Mexibús,alta,Lago de Chapala (sim 1.00)
+Mexibús,Las Flores Zacuatitla,Línea 2,19.633880,-99.096841,2,OSM/Mexibús,baja,Las Flores Zacuautitla (sim 0.98)
+Mexibús,Las Mañanitas,Línea 3,19.410555,-99.001696,2,OSM/Mexibús,alta,Las Mañanitas (sim 1.00)
+Mexibús,Libertadores de América,Línea 2 (Servicio Eléctrico),19.586640,-99.021627,2,OSM/Mexibús,alta,Libertadores de America (sim 1.00)
+Mexibús,Los Patos,Línea 3,19.431228,-98.945948,2,OSM/Mexibús,alta,Los Patos (sim 1.00)
+Mexibús,Margarito F. Ayala,Línea 4,19.631660,-99.019122,2,OSM/Mexibús,alta,Margarito F. Ayala (sim 1.00)
+Mexibús,Mariscala Real del Bosque,Línea 2,19.628871,-99.135978,2,OSM/Mexibús,alta,Mariscala-Real del Bosque (sim 1.00)
+Mexibús,Monumento a Morelos,Línea 4,19.532741,-99.071240,2,OSM/Mexibús,alta,Monumento a Morelos (sim 1.00)
+Mexibús,Monumento a la Familia,Línea 2 (Servicio Eléctrico),19.604086,-99.014542,2,OSM/Mexibús,alta,Monumento a la Familia (sim 1.00)
+Mexibús,Nuevo Laredo,Línea 4,19.576653,-99.042498,2,OSM/Mexibús,alta,Nuevo Laredo (sim 1.00)
+Mexibús,Ozumbilla,Línea 1 (Servicio AIFA),19.680779,-98.995583,2,OSM/Mexibús,alta,Ozumbilla (sim 1.00)
+Mexibús,Palacio Municipal,Línea 3,19.407128,-99.017686,2,OSM/Mexibús,alta,Palacio Municipal (sim 1.00)
+Mexibús,Parque Residencial,Línea 2,19.629948,-99.086445,2,OSM/Mexibús,alta,Parque Residencial (sim 1.00)
+Mexibús,Paseo Ventura,Línea 2 (Servicio Eléctrico),19.582772,-99.020691,2,OSM/Mexibús,alta,Paseo Ventura (sim 1.00)
+Mexibús,Primero De Mayo,Línea 1,,,,,sin_resultado,
+Mexibús,Puente Martin Carrera,Línea 4,19.520963,-99.092829,2,OSM/Mexibús,alta,Martín Carrera (sim 0.80)
+Mexibús,Puente de Fierro,Línea 2; Línea 4,19.603554,-99.033343,2,OSM/Mexibús,alta,Puente de Fierro (sim 1.00)
+Mexibús,Quinto Sol,Línea 1,19.539698,-99.025694,2,OSM/Mexibús,alta,Quinto Sol (sim 1.00)
+Mexibús,Rayito de Sol,Línea 3,19.406597,-99.003808,2,OSM/Mexibús,alta,Rayito de Sol (sim 1.00)
+Mexibús,Recursos Hidráulicos,Línea 2,19.617197,-99.178911,2,OSM/Mexibús,alta,Recursos Hidráulicos (sim 1.00)
+Mexibús,San Cristóbal,Línea 2; Línea 4,19.604136,-99.046075,2,OSM/Mexibús,alta,San Cristóbal (sim 1.00)
+Mexibús,Santa Clara,Línea 4,19.539183,-99.058954,2,OSM/Mexibús,alta,Santa Clara (sim 1.00)
+Mexibús,Santa Elena,Línea 3,19.428803,-98.962724,2,OSM/Mexibús,alta,Santa Elena (sim 1.00)
+Mexibús,Santo Tomas Chiconautla,Línea 4,,,,,sin_resultado,
+Mexibús,Servicios Administrativos,Línea 4,19.547003,-99.052952,2,OSM/Mexibús,alta,Servicios Administrativos (sim 1.00)
+Mexibús,Siervo de la Nación,Línea 4,19.571116,-99.043282,2,OSM/Mexibús,alta,Siervo de la Nación (sim 1.00)
+Mexibús,Tecámac,Línea 1 (Servicio AIFA),19.711497,-98.974950,2,OSM/Mexibús,alta,Tecámac (sim 1.00)
+Mexibús,Terminal UMB,Línea 4,,,,,sin_resultado,
+Mexibús,Terminal de Pasajeros,Línea 1 (Servicio AIFA),19.736109,-99.026803,2,OSM/Mexibús,alta,Terminal de Pasajeros (sim 1.00)
+Mexibús,Tulpetlac,Línea 4,19.567933,-99.044321,2,OSM/Mexibús,alta,Tulpetlac (sim 1.00)
+Mexibús,UPE,Línea 2,19.601920,-99.041845,2,OSM/Mexibús,alta,UPE (sim 1.00)
+Mexibús,Valle De Ecatepec,Línea 1,19.573044,-99.020793,2,OSM/Mexibús,alta,Valle de Ecatepec (sim 1.00)
+Mexibús,Vicente Riva Palacio,Línea 3,19.418078,-99.041078,2,OSM/Mexibús,alta,Vicente Riva Palacio (sim 1.00)
+Mexibús,Vidriera,Línea 2,19.606418,-99.182256,2,OSM/Mexibús,alta,Vidriera (sim 1.00)
+Mexibús,Villas de San José,Línea 2,19.629631,-99.131231,2,OSM/Mexibús,alta,Villas de San José (sim 1.00)
+Mexibús,Virgencitas,Línea 3,19.415471,-99.034787,2,OSM/Mexibús,alta,Virgencitas (sim 1.00)
+Mexibús,Vocacional 3,Línea 1,19.570420,-99.018306,2,OSM/Mexibús,alta,Vocacional 3 (sim 1.00)
+Mexibús,Vía Morelos,Línea 4,19.530802,-99.075457,2,OSM/Mexibús,alta,Vía Morelos (sim 1.00)
+Mexibús,Zodiaco,Línea 1,19.563214,-99.015246,2,OSM/Mexibús,alta,Zodiaco (sim 1.00)
+Mexicable,Dr. Jorge Jiménez Cantú,Línea 2,19.540998,-99.093294,2,OSM/Mexicable,alta,Dr. Jorge Jiménez Cantú (sim 1.00)
+Mexicable,Fátima,Línea 1,19.553460,-99.078141,2,OSM/Mexicable,alta,Fátima (sim 1.00)
+Mexicable,Hank González II,Línea 2,19.549124,-99.074490,2,OSM/Mexicable,baja,Hank González (sim 0.90)
+Mexicable,La mesa,Línea 2,19.543715,-99.079934,2,OSM/Mexicable,alta,La Mesa (sim 1.00)
+Mexicable,Los Bordos,Línea 1,19.561757,-99.084761,2,OSM/Mexicable,alta,Los Bordos (sim 1.00)
+Mexicable,Santa Clara,Línea 1,19.540231,-99.058765,2,OSM/Mexicable,alta,Santa Clara (sim 1.00)
+Mexicable,Tablas del pozo,Línea 1,19.556305,-99.080609,2,OSM/Mexicable,alta,Tablas del Pozo (sim 1.00)
+Mexicable,Tanque de agua,Línea 2,19.512688,-99.106958,2,OSM/Mexicable,alta,Tanque de Agua (sim 1.00)
+Trenes del Valle de México,AIFA,Felipe Ángeles (Extensión AIFA),,,,,sin_resultado,
+Trenes del Valle de México,Cajiga,Felipe Ángeles (Extensión AIFA),,,,,sin_resultado,
+Trenes del Valle de México,Cueyamil,Felipe Ángeles (Extensión AIFA),,,,,sin_resultado,
+Trenes del Valle de México,Teyehualco,Felipe Ángeles (Extensión AIFA),,,,,sin_resultado,
+Trolebús,11 de Abril,Línea 0 (Chapultepec a Ciudad Universitaria),19.397040,-99.180910,1b,RTP/Corredores,alta,"11 de Abril (sin trazo, sim 1.00)"
+Trolebús,2da Cda. de Tula,Línea 6 (El Rosario a Chapultepec),19.473945,-99.181288,1a,trolebus.geojson,baja,2a Cda. de Tula (sim 0.97)
+Trolebús,Altavista Las Flores,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Amalínalco,Línea 11 (Chalco - Santa Marta),19.279195,-98.882080,2,OSM/Trolebús,alta,Amalinalco (sim 1.00)
+Trolebús,Apologistas,Línea 9 (Villa de Cortés-Apatlaco-Tepalcates),,,,,sin_resultado,
+Trolebús,Av. 45 Mts.,Línea 8 (Circuito Politécnico),19.496125,-99.140702,1a,trolebus.geojson,baja,Av. 45 Metros (sim 0.90)
+Trolebús,Av. Gabriel Mancera,Línea 13 (Constitución de 1917 a Mixcoac),19.371425,-99.168714,1a,trolebus.geojson,alta,Gabriel Mancera (sim 0.79)
+Trolebús,Av. Patriotismo - Parque Goya,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Av. Presidente Masarik,Línea 6 (El Rosario a Chapultepec),19.431763,-99.181338,1a,trolebus.geojson,baja,Av. Presidente Mazarik (sim 0.96)
+Trolebús,Av. Revolución - Cracovia,Línea 0 (Chapultepec a Ciudad Universitaria),19.439550,-99.101830,1b,RTP/Corredores,baja,"Av. Revolución - Cairo (sin trazo, sim 0.86)"
+Trolebús,Av. Revolución - Dr. Gálvez,Línea 0 (Chapultepec a Ciudad Universitaria),19.344284,-99.190093,1b,RTP/Corredores,alta,"Revolución y Dr. Gálvez (sin trazo, sim 0.83)"
+Trolebús,Avenida Patriotismo 435,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolucion - Jose Maria Velazco,Línea 0 (Chapultepec a Ciudad Universitaria),19.364239,-99.188859,1b,RTP/Corredores,alta,"Revolución y José María Velazco (sin trazo, sim 0.85)"
+Trolebús,Avenida Revolucion - Los Juarez,Línea 0 (Chapultepec a Ciudad Universitaria),19.370662,-99.188093,1b,RTP/Corredores,alta,"Revolución y Los Juárez (sin trazo, sim 0.81)"
+Trolebús,Avenida Revolución #13934,Línea 0 (Chapultepec a Ciudad Universitaria),19.406310,-99.184540,1b,RTP/Corredores,baja,"Av. Revolución (sin trazo, sim 0.86)"
+Trolebús,Avenida Revolución #434,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - 11 de Abril,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - Av. Altavista,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - Avenida San Jeronimo,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - Fernando Villalpando,Línea 0 (Chapultepec a Ciudad Universitaria),19.353586,-99.190031,1b,RTP/Corredores,alta,"Revolución y Fernando Villalpando (sin trazo, sim 0.86)"
+Trolebús,Avenida Revolución - Juventino Rosas,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - La Paz,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - Miguel Cabrera,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Revolución - Tlacopac,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Avenida Río de La Magdalena #33774,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,"Biblioteca Esia, Luis Enrique Erro",Línea 8 (Circuito Politécnico),19.504329,-99.138185,2,OSM/Trolebús,alta,"Biblioteca ESIA, Luis Enrique Erro (sim 1.00)"
+Trolebús,Blvrd. Puerto Aéreo,Línea 4 (Blvrd. Puerto Aéreo a El Rosario),19.425609,-99.093535,1a,trolebus.geojson,alta,Blvd. Puerto Aéreo (sim 1.00)
+Trolebús,Calle 10,Línea 0 (Chapultepec a Ciudad Universitaria),19.430270,-99.219890,1b,RTP/Corredores,alta,"Calle 10 (sin trazo, sim 1.00)"
+Trolebús,Calle 2,Línea 0 (Chapultepec a Ciudad Universitaria),19.450350,-99.202810,1b,RTP/Corredores,alta,"Calle 2 (sin trazo, sim 1.00)"
+Trolebús,Calle 21,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Calle Matehuala #1041,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Calle Río Cuauhtémoc - Rey Cuauhtémoc,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Calle de Empresa - Cto. Interior,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Capricornio,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Cecyt. No. 13,Línea 7 (CETRAM. Periférico a CU),19.339509,-99.130336,1a,trolebus.geojson,alta,CECyT 13 (sim 0.70)
+Trolebús,Cerro Tezonco,Línea 12 (Tasqueña a Perisur),,,,,sin_resultado,
+Trolebús,Circuito Interior - Av. Benjamín Franklin,Línea 0 (Chapultepec a Ciudad Universitaria),19.408557,-99.184141,1b,RTP/Corredores,alta,"Circuito Interior y Benjamin Franklin (sin trazo, sim 0.90)"
+Trolebús,Circuito Interior Y 13 de Septiembre,Línea 0 (Chapultepec a Ciudad Universitaria),19.398952,-99.180266,1b,RTP/Corredores,alta,"Circuito Interior y 13 de Septiembre (sin trazo, sim 1.00)"
+Trolebús,Circuito Interior Y Benjamin Franklin,Línea 0 (Chapultepec a Ciudad Universitaria),19.408557,-99.184141,1b,RTP/Corredores,alta,"Circuito Interior y Benjamin Franklin (sin trazo, sim 1.00)"
+Trolebús,Circuito Interior Y Calle 9,Línea 0 (Chapultepec a Ciudad Universitaria),19.391067,-99.182006,1b,RTP/Corredores,alta,"Circuito Interior y Calle 9 (sin trazo, sim 1.00)"
+Trolebús,Circuito Interior Y Holbein,Línea 0 (Chapultepec a Ciudad Universitaria),19.380750,-99.184738,1b,RTP/Corredores,alta,"Circuito Interior Y Holbein (sin trazo, sim 1.00)"
+Trolebús,Circuito Interior Y Puente La Morena,Línea 0 (Chapultepec a Ciudad Universitaria),19.398347,-99.145734,1a,trolebus.geojson,alta,Morena (sim 0.29)
+Trolebús,Circuito Interior Y Tamaulipas,Línea 0 (Chapultepec a Ciudad Universitaria),19.481662,-99.072096,1a,trolebus.geojson,alta,Edo. de Tamaulipas (sim 0.60)
+Trolebús,Clínica 07,Línea 14 (CETRAM. Universidad a CETRAM. Huipulco),,,,,sin_resultado,
+Trolebús,Clínica 43,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Cto. Interior - Rubens,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Deportivo Sta. Cruz,Línea 10 (Santa Marta a Constitución de 1917),19.342486,-99.048684,1a,trolebus.geojson,alta,Deportivo Santa Cruz (sim 1.00)
+Trolebús,Diagonal Patriotismo,Línea 0 (Chapultepec a Ciudad Universitaria),19.406700,-99.178420,1b,RTP/Corredores,alta,"Diagonal Patriotismo (sin trazo, sim 1.00)"
+Trolebús,Diego Becerra,Línea 0 (Chapultepec a Ciudad Universitaria),19.366640,-99.188590,1b,RTP/Corredores,alta,"Diego Becerra (sin trazo, sim 1.00)"
+Trolebús,Doctor Gálvez,Línea 0 (Chapultepec a Ciudad Universitaria),19.344040,-99.190437,1b,RTP/Corredores,alta,"Dr. Galvez (sin trazo, sim 1.00)"
+Trolebús,Eje Vial 4 Poniente - Merced Gómez,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Ejidal,Línea 11 (Chalco - Santa Marta),,,,,sin_resultado,
+Trolebús,F.H. Hidalgo,Línea 4 (Blvrd. Puerto Aéreo a El Rosario),19.466000,-99.118736,1a,trolebus.geojson,alta,F. C. Hidalgo (sim 0.91)
+Trolebús,Francisco Márquez,Línea 0 (Chapultepec a Ciudad Universitaria),19.412652,-99.181093,1b,RTP/Corredores,alta,"Circuito Interior y Francisco Márquez (sin trazo, sim 0.63)"
+Trolebús,Glorieta Camarones,Línea 4 (Blvrd. Puerto Aéreo a El Rosario); Línea 6 (El Rosario a Chapultepec),19.468871,-99.177067,1a,trolebus.geojson,alta,Glorieta de Camarones (sim 0.92)
+Trolebús,Glorieta Cuitláhuac II,Línea 5A (San Felipe de Jesús a La Diana),19.447435,-99.135761,1a,trolebus.geojson,baja,Glorieta Cuitláhuac (sim 0.93)
+Trolebús,Gral. Vicente Villada,Línea 5 (San Felipe de Jesús a Metro Hidalgo),,,,,sin_resultado,
+Trolebús,Hortensia,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Hospital Darío Fernández,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Héroes de Padierna,Línea 0 (Chapultepec a Ciudad Universitaria),19.398740,-99.185080,1b,RTP/Corredores,alta,"Héroes de Padierna (sin trazo, sim 1.00)"
+Trolebús,Ingenieros Mecánicos,Línea 9 (Villa de Cortés-Apatlaco-Tepalcates),,,,,sin_resultado,
+Trolebús,J. A. Rivas,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,José Martí,Línea 0 (Chapultepec a Ciudad Universitaria),19.403620,-99.184720,1b,RTP/Corredores,alta,"José Martí (sin trazo, sim 1.00)"
+Trolebús,José María Martínez,Línea 11 (Chalco - Santa Marta),19.272258,-98.889411,2,OSM/Trolebús,alta,José María Martínez (sim 1.00)
+Trolebús,La Covadonga,Línea 11 (Chalco - Santa Marta),,,,,sin_resultado,
+Trolebús,Las Flores / Parque Tequiche,Línea 14 (CETRAM. Universidad a CETRAM. Huipulco),,,,,sin_resultado,
+Trolebús,Las Huertas,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Laura,Línea 9 (Villa de Cortés-Apatlaco-Tepalcates),,,,,sin_resultado,
+Trolebús,M. Calle 11,Línea 7 (CETRAM. Periférico a CU),,,,,sin_resultado,
+Trolebús,M. Othón de Mendizábal,Línea 8 (Circuito Politécnico),19.504720,-99.150332,1a,trolebus.geojson,alta,J. Othón de Mendizábal (sim 0.95)
+Trolebús,María Luisa,Línea 0 (Chapultepec a Ciudad Universitaria),19.351430,-99.190530,1b,RTP/Corredores,alta,"María Luisa (sin trazo, sim 1.00)"
+Trolebús,Maíz,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Metro - Barranca del Muerto,Línea 0 (Chapultepec a Ciudad Universitaria),19.361480,-99.189380,1b,RTP/Corredores,alta,"Metro Barranca del Muerto (sin trazo, sim 1.00)"
+Trolebús,Metro Apatlaco,Línea 9 (Villa de Cortés-Apatlaco-Tepalcates),19.380604,-99.101521,1a,trolebus.geojson,alta,Apatlaco (sim 0.73)
+Trolebús,Metro Barranca del Muerto,Línea 0 (Chapultepec a Ciudad Universitaria),19.361480,-99.189380,1b,RTP/Corredores,alta,"Metro Barranca del Muerto (sin trazo, sim 1.00)"
+Trolebús,Metro Hidalgo I,Línea 5A (San Felipe de Jesús a La Diana),19.437746,-99.146155,1a,trolebus.geojson,alta,Metro Hidalgo (sim 0.93)
+Trolebús,Metro Hidalgo II,Línea 5A (San Felipe de Jesús a La Diana),19.437430,-99.145990,1b,RTP/Corredores,baja,"Metro Hidalgo (0.16 km, sim 0.90)"
+Trolebús,Metro Juanacatlán,Línea 0 (Chapultepec a Ciudad Universitaria),19.412830,-99.182100,1b,RTP/Corredores,alta,"Metro Juanacatlán (sin trazo, sim 1.00)"
+Trolebús,Metro San Antonio,Línea 0 (Chapultepec a Ciudad Universitaria),19.385350,-99.186700,1b,RTP/Corredores,alta,"Metro San Antonio (sin trazo, sim 1.00)"
+Trolebús,Murillo,Línea 0 (Chapultepec a Ciudad Universitaria),19.379990,-99.191560,1b,RTP/Corredores,alta,"Murillo (sin trazo, sim 1.00)"
+Trolebús,Nahuatlacas,Línea 14 (CETRAM. Universidad a CETRAM. Huipulco),,,,,sin_resultado,
+Trolebús,Parque Tejones,Línea 11 (Chalco - Santa Marta),19.285075,-98.914307,2,OSM/Trolebús,alta,Parque Tejones (sim 1.00)
+Trolebús,Parque de la Mujer,Línea 11 (Chalco - Santa Marta),19.322288,-98.956710,2,OSM/Trolebús,alta,Parque de la Mujer (sim 1.00)
+Trolebús,Petén,Línea 3 (Museo de los transportes eléctricos a Mixcoac),,,,,sin_resultado,
+Trolebús,Playa Hornos,Línea 9 (Villa de Cortés-Apatlaco-Tepalcates),,,,,sin_resultado,
+Trolebús,Progreso - Avenida Revolución,Línea 0 (Chapultepec a Ciudad Universitaria),19.406547,-99.184523,1b,RTP/Corredores,alta,"Revolución y Progreso (sin trazo, sim 0.42)"
+Trolebús,Puente Rojo,Línea 11 (Chalco - Santa Marta),19.306953,-98.938593,2,OSM/Trolebús,alta,Puente Rojo (sim 1.00)
+Trolebús,Puerta 3,Línea 14 (CETRAM. Universidad a CETRAM. Huipulco),,,,,sin_resultado,
+Trolebús,Puerto Cadíz,Línea 5 (San Felipe de Jesús a Metro Hidalgo); Línea 5A (San Felipe de Jesús a La Diana),19.476105,-99.090852,1a,trolebus.geojson,alta,Puerto de Cádiz (sim 0.89)
+Trolebús,Puerto Tlacotalpan,Línea 5 (San Felipe de Jesús a Metro Hidalgo); Línea 5A (San Felipe de Jesús a La Diana),19.473671,-99.081073,1a,trolebus.geojson,alta,Puerto de Tlacotalpan (sim 0.92)
+Trolebús,Rembrandt,Línea 0 (Chapultepec a Ciudad Universitaria),19.381373,-99.191539,1b,RTP/Corredores,alta,"Rembrandt (sin trazo, sim 1.00)"
+Trolebús,Revolución - José Martí,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Revolución - La Castañeda,Línea 0 (Chapultepec a Ciudad Universitaria),,,,,sin_resultado,
+Trolebús,Revolución Y Cuauhtémoc,Línea 0 (Chapultepec a Ciudad Universitaria),19.342502,-99.190890,1b,RTP/Corredores,alta,"Revolución y Cuauhtémoc (sin trazo, sim 1.00)"
+Trolebús,Revolución Y Metro Mixcoac,Línea 0 (Chapultepec a Ciudad Universitaria),19.376638,-99.187756,1b,RTP/Corredores,alta,"Revolución y Metro Mixcoac (sin trazo, sim 1.00)"
+Trolebús,Revolución Y Puente San Jerononimo,Línea 0 (Chapultepec a Ciudad Universitaria),19.337238,-99.193366,1b,RTP/Corredores,alta,"Revolución y Puente San Jerononimo (sin trazo, sim 1.00)"
+Trolebús,Rey Papatzin,Línea 14 (CETRAM. Universidad a CETRAM. Huipulco),,,,,sin_resultado,
+Trolebús,Sala Quetzalcóatl,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,San Eleuterio,Línea 14 (CETRAM. Universidad a CETRAM. Huipulco),,,,,sin_resultado,
+Trolebús,San Pedro de Los Pinos,Línea 0 (Chapultepec a Ciudad Universitaria),19.391556,-99.185973,1b,RTP/Corredores,alta,"San Pedro de los Pinos (sin trazo, sim 1.00)"
+Trolebús,Sofia,Línea 0 (Chapultepec a Ciudad Universitaria),19.357758,-99.189830,1b,RTP/Corredores,alta,"Sofia (sin trazo, sim 1.00)"
+Trolebús,Sta. Isabel Tola,Línea 7 (CETRAM. Periférico a CU),19.338681,-99.126796,1a,trolebus.geojson,alta,Santa Isabel Tola (sim 1.00)
+Trolebús,Sur 75-A,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Terminal Chapultepec,Línea 0 (Chapultepec a Ciudad Universitaria),19.421107,-99.175490,1a,trolebus.geojson,alta,Chapultepec (sim 0.71)
+Trolebús,Tintoreto,Línea 0 (Chapultepec a Ciudad Universitaria),19.383640,-99.183700,1b,RTP/Corredores,alta,"Tintoreto (sin trazo, sim 1.00)"
+Trolebús,Tiziano,Línea 0 (Chapultepec a Ciudad Universitaria),19.374410,-99.192260,1b,RTP/Corredores,alta,"Tiziano (sin trazo, sim 1.00)"
+Trolebús,Tres Cruces,Línea 13 (Constitución de 1917 a Mixcoac),,,,,sin_resultado,
+Trolebús,Unión de Guadalupe,Línea 11 (Chalco - Santa Marta),19.280128,-98.910686,2,OSM/Trolebús,alta,Uníon de Guadalupe (sim 1.00)
+Trolebús,Xico,Línea 11 (Chalco - Santa Marta),,,,,sin_resultado,

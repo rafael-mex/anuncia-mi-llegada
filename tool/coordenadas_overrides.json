@@ -1,0 +1,564 @@
+{
+  "Mexibús": {
+    "1.ª de Villa": [
+      19.632474,
+      -99.093118
+    ],
+    "19 De Septiembre": [
+      19.610581,
+      -99.009311
+    ],
+    "Acuitlapilco": [
+      19.429666,
+      -98.938804
+    ],
+    "Bandera Tultitlán": [
+      19.622097,
+      -99.162984
+    ],
+    "Bello Horizonte": [
+      19.623511,
+      -99.157416
+    ],
+    "Bosques del Valle": [
+      19.632761,
+      -99.119291
+    ],
+    "COCEM": [
+      19.619855,
+      -99.171582
+    ],
+    "Canteros": [
+      19.41858,
+      -98.975685
+    ],
+    "Casa de Morelos": [
+      19.599585,
+      -99.035571
+    ],
+    "Centro Cultural": [
+      19.579093,
+      -99.022815
+    ],
+    "Chilpan": [
+      19.614671,
+      -99.180808
+    ],
+    "Ciudad Labor": [
+      19.608755,
+      -99.181845
+    ],
+    "Clínica 76": [
+      19.527055,
+      -99.082248
+    ],
+    "Clínica 93": [
+      19.551181,
+      -99.05196
+    ],
+    "Coacalco Berriozábal": [
+      19.630831,
+      -99.124541
+    ],
+    "Coacalco Tultepec": [
+      19.635152,
+      -99.112922
+    ],
+    "Combustibles": [
+      19.762433,
+      -98.99303
+    ],
+    "Cuauhtémoc Norte": [
+      19.646999,
+      -99.005145
+    ],
+    "Cuauhtémoc Sur": [
+      19.638008,
+      -99.002638
+    ],
+    "DIF": [
+      19.613859,
+      -99.061078
+    ],
+    "De la Cruz San Mateo": [
+      19.626003,
+      -99.147817
+    ],
+    "Ejido Santo Tomás": [
+      19.630178,
+      -99.007739
+    ],
+    "El Barquito": [
+      19.41995,
+      -99.048044
+    ],
+    "El Carmen": [
+      19.608721,
+      -99.054583
+    ],
+    "El Castillito": [
+      19.404269,
+      -99.011804
+    ],
+    "Ex Hacienda San Felipe": [
+      19.633623,
+      -99.116955
+    ],
+    "Fuentes del Valle": [
+      19.627985,
+      -99.140139
+    ],
+    "Glorieta Militar": [
+      19.749254,
+      -98.977811
+    ],
+    "Guerrero Chimalli": [
+      19.412706,
+      -98.982697
+    ],
+    "Héroes Canosas": [
+      19.635738,
+      -99.106065
+    ],
+    "ISSEMYM": [
+      19.606956,
+      -99.051276
+    ],
+    "Izcalli Palomas": [
+      19.612575,
+      -99.019309
+    ],
+    "Jardines De Morelos": [
+      19.601117,
+      -99.015879
+    ],
+    "La 5ª Aparición": [
+      19.56221,
+      -99.046817
+    ],
+    "La Quebrada": [
+      19.591884,
+      -99.188165
+    ],
+    "Lago de Chapala": [
+      19.411873,
+      -99.027369
+    ],
+    "Las Flores Zacuatitla": [
+      19.63388,
+      -99.096841
+    ],
+    "Las Mañanitas": [
+      19.410555,
+      -99.001696
+    ],
+    "Libertadores de América": [
+      19.58664,
+      -99.021627
+    ],
+    "Los Patos": [
+      19.431228,
+      -98.945948
+    ],
+    "Margarito F. Ayala": [
+      19.63166,
+      -99.019122
+    ],
+    "Mariscala Real del Bosque": [
+      19.628871,
+      -99.135978
+    ],
+    "Monumento a Morelos": [
+      19.532741,
+      -99.07124
+    ],
+    "Monumento a la Familia": [
+      19.604086,
+      -99.014542
+    ],
+    "Nuevo Laredo": [
+      19.576653,
+      -99.042498
+    ],
+    "Ozumbilla": [
+      19.680779,
+      -98.995583
+    ],
+    "Palacio Municipal": [
+      19.407128,
+      -99.017686
+    ],
+    "Parque Residencial": [
+      19.629948,
+      -99.086445
+    ],
+    "Paseo Ventura": [
+      19.582772,
+      -99.020691
+    ],
+    "Puente Martin Carrera": [
+      19.520963,
+      -99.092829
+    ],
+    "Puente de Fierro": [
+      19.603554,
+      -99.033343
+    ],
+    "Quinto Sol": [
+      19.539698,
+      -99.025694
+    ],
+    "Rayito de Sol": [
+      19.406597,
+      -99.003808
+    ],
+    "Recursos Hidráulicos": [
+      19.617197,
+      -99.178911
+    ],
+    "San Cristóbal": [
+      19.604136,
+      -99.046075
+    ],
+    "Santa Clara": [
+      19.539183,
+      -99.058954
+    ],
+    "Santa Elena": [
+      19.428803,
+      -98.962724
+    ],
+    "Servicios Administrativos": [
+      19.547003,
+      -99.052952
+    ],
+    "Siervo de la Nación": [
+      19.571116,
+      -99.043282
+    ],
+    "Tecámac": [
+      19.711497,
+      -98.97495
+    ],
+    "Terminal de Pasajeros": [
+      19.736109,
+      -99.026803
+    ],
+    "Tulpetlac": [
+      19.567933,
+      -99.044321
+    ],
+    "UPE": [
+      19.60192,
+      -99.041845
+    ],
+    "Valle De Ecatepec": [
+      19.573044,
+      -99.020793
+    ],
+    "Vicente Riva Palacio": [
+      19.418078,
+      -99.041078
+    ],
+    "Vidriera": [
+      19.606418,
+      -99.182256
+    ],
+    "Villas de San José": [
+      19.629631,
+      -99.131231
+    ],
+    "Virgencitas": [
+      19.415471,
+      -99.034787
+    ],
+    "Vocacional 3": [
+      19.57042,
+      -99.018306
+    ],
+    "Vía Morelos": [
+      19.530802,
+      -99.075457
+    ],
+    "Zodiaco": [
+      19.563214,
+      -99.015246
+    ]
+  },
+  "Mexicable": {
+    "Dr. Jorge Jiménez Cantú": [
+      19.540998,
+      -99.093294
+    ],
+    "Fátima": [
+      19.55346,
+      -99.078141
+    ],
+    "Hank González II": [
+      19.549124,
+      -99.07449
+    ],
+    "La mesa": [
+      19.543715,
+      -99.079934
+    ],
+    "Los Bordos": [
+      19.561757,
+      -99.084761
+    ],
+    "Santa Clara": [
+      19.540231,
+      -99.058765
+    ],
+    "Tablas del pozo": [
+      19.556305,
+      -99.080609
+    ],
+    "Tanque de agua": [
+      19.512688,
+      -99.106958
+    ]
+  },
+  "Trolebús": {
+    "11 de Abril": [
+      19.39704,
+      -99.18091
+    ],
+    "2da Cda. de Tula": [
+      19.473945,
+      -99.181288
+    ],
+    "Amalínalco": [
+      19.279195,
+      -98.88208
+    ],
+    "Av. 45 Mts.": [
+      19.496125,
+      -99.140702
+    ],
+    "Av. Gabriel Mancera": [
+      19.371425,
+      -99.168714
+    ],
+    "Av. Presidente Masarik": [
+      19.431763,
+      -99.181338
+    ],
+    "Av. Revolución - Dr. Gálvez": [
+      19.344284,
+      -99.190093
+    ],
+    "Avenida Revolucion - Jose Maria Velazco": [
+      19.364239,
+      -99.188859
+    ],
+    "Avenida Revolucion - Los Juarez": [
+      19.370662,
+      -99.188093
+    ],
+    "Avenida Revolución - Fernando Villalpando": [
+      19.353586,
+      -99.190031
+    ],
+    "Biblioteca Esia, Luis Enrique Erro": [
+      19.504329,
+      -99.138185
+    ],
+    "Blvrd. Puerto Aéreo": [
+      19.425609,
+      -99.093535
+    ],
+    "Calle 10": [
+      19.43027,
+      -99.21989
+    ],
+    "Calle 2": [
+      19.45035,
+      -99.20281
+    ],
+    "Cecyt. No. 13": [
+      19.339509,
+      -99.130336
+    ],
+    "Circuito Interior - Av. Benjamín Franklin": [
+      19.408557,
+      -99.184141
+    ],
+    "Circuito Interior Y 13 de Septiembre": [
+      19.398952,
+      -99.180266
+    ],
+    "Circuito Interior Y Benjamin Franklin": [
+      19.408557,
+      -99.184141
+    ],
+    "Circuito Interior Y Calle 9": [
+      19.391067,
+      -99.182006
+    ],
+    "Circuito Interior Y Holbein": [
+      19.38075,
+      -99.184738
+    ],
+    "Circuito Interior Y Puente La Morena": [
+      19.398347,
+      -99.145734
+    ],
+    "Circuito Interior Y Tamaulipas": [
+      19.481662,
+      -99.072096
+    ],
+    "Deportivo Sta. Cruz": [
+      19.342486,
+      -99.048684
+    ],
+    "Diagonal Patriotismo": [
+      19.4067,
+      -99.17842
+    ],
+    "Diego Becerra": [
+      19.36664,
+      -99.18859
+    ],
+    "Doctor Gálvez": [
+      19.34404,
+      -99.190437
+    ],
+    "F.H. Hidalgo": [
+      19.466,
+      -99.118736
+    ],
+    "Francisco Márquez": [
+      19.412652,
+      -99.181093
+    ],
+    "Glorieta Camarones": [
+      19.468871,
+      -99.177067
+    ],
+    "Glorieta Cuitláhuac II": [
+      19.447435,
+      -99.135761
+    ],
+    "Héroes de Padierna": [
+      19.39874,
+      -99.18508
+    ],
+    "José Martí": [
+      19.40362,
+      -99.18472
+    ],
+    "José María Martínez": [
+      19.272258,
+      -98.889411
+    ],
+    "M. Othón de Mendizábal": [
+      19.50472,
+      -99.150332
+    ],
+    "María Luisa": [
+      19.35143,
+      -99.19053
+    ],
+    "Metro - Barranca del Muerto": [
+      19.36148,
+      -99.18938
+    ],
+    "Metro Apatlaco": [
+      19.380604,
+      -99.101521
+    ],
+    "Metro Barranca del Muerto": [
+      19.36148,
+      -99.18938
+    ],
+    "Metro Hidalgo I": [
+      19.437746,
+      -99.146155
+    ],
+    "Metro Hidalgo II": [
+      19.43743,
+      -99.14599
+    ],
+    "Metro Juanacatlán": [
+      19.41283,
+      -99.1821
+    ],
+    "Metro San Antonio": [
+      19.38535,
+      -99.1867
+    ],
+    "Murillo": [
+      19.37999,
+      -99.19156
+    ],
+    "Parque Tejones": [
+      19.285075,
+      -98.914307
+    ],
+    "Parque de la Mujer": [
+      19.322288,
+      -98.95671
+    ],
+    "Progreso - Avenida Revolución": [
+      19.406547,
+      -99.184523
+    ],
+    "Puente Rojo": [
+      19.306953,
+      -98.938593
+    ],
+    "Puerto Cadíz": [
+      19.476105,
+      -99.090852
+    ],
+    "Puerto Tlacotalpan": [
+      19.473671,
+      -99.081073
+    ],
+    "Rembrandt": [
+      19.381373,
+      -99.191539
+    ],
+    "Revolución Y Cuauhtémoc": [
+      19.342502,
+      -99.19089
+    ],
+    "Revolución Y Metro Mixcoac": [
+      19.376638,
+      -99.187756
+    ],
+    "Revolución Y Puente San Jerononimo": [
+      19.337238,
+      -99.193366
+    ],
+    "San Pedro de Los Pinos": [
+      19.391556,
+      -99.185973
+    ],
+    "Sofia": [
+      19.357758,
+      -99.18983
+    ],
+    "Sta. Isabel Tola": [
+      19.338681,
+      -99.126796
+    ],
+    "Terminal Chapultepec": [
+      19.421107,
+      -99.17549
+    ],
+    "Tintoreto": [
+      19.38364,
+      -99.1837
+    ],
+    "Tiziano": [
+      19.37441,
+      -99.19226
+    ],
+    "Unión de Guadalupe": [
+      19.280128,
+      -98.910686
+    ]
+  }
+}
