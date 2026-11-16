@@ -2,7 +2,7 @@ import 'dart:async';
 import 'package:anuncia_mi_llegada/config/mapbox_geocoding.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
-import 'package:anuncia_mi_llegada/data/repositories/geojson_repository.dart';
+import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/screens/selectors/custom_location/map_screen.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/dialogs/gps_loading_dialog.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
@@ -61,15 +61,41 @@ final appCustomLocationItems = <MenuItem>[
   ),
 ];
 
+/// Arma el mensaje de una ubicación personalizada.
+///
+/// El transporte solo se incluye cuando [showTransportName] está activo y hay
+/// un transporte detectado (la ubicación coincide con una estación); si no, el
+/// mensaje se envía sin transporte porque no hay ninguno que mostrar.
+@visibleForTesting
+String buildCustomLocationMessage({
+  required String messageBody,
+  required String locationText,
+  required bool showTransportName,
+  String? transport,
+}) {
+  final location = locationText.trim();
+  final transportName = transport?.trim() ?? '';
+  if (showTransportName && transportName.isNotEmpty) {
+    return '$messageBody la estación del $transportName: $location';
+  }
+  return '$messageBody $location';
+}
+
 Future<void> _sendLocation(
   BuildContext context,
   String locationText,
   String type,
+  String? transport,
 ) async {
   if (locationText.trim().isEmpty) return;
 
-  final messageBody = PreferencesService.messageBody.value;
-  final sendedMessage = "$messageBody ${locationText.trim()}";
+  final sendedMessage = buildCustomLocationMessage(
+    messageBody: PreferencesService.messageBody.value,
+    locationText: locationText,
+    showTransportName: PreferencesService.willBeShowedTransportName.value,
+    transport: transport,
+  );
+
   final result = await SendMessageHelper.sendMessage(sendedMessage);
 
   if (result == SendMessageResult.success) {
@@ -89,54 +115,103 @@ Future<void> _sendLocation(
   }
 }
 
-Future<(String location, String type)> _resolveLocationText({
+/// Intentos y espera entre reintentos al resolver una dirección por red.
+const int _reverseGeocodeAttempts = 3;
+const Duration _reverseGeocodeRetryDelay = Duration(milliseconds: 600);
+
+const String _addressErrorMessage =
+    'No se pudo obtener la dirección. Revisa tu conexión e inténtalo de nuevo.';
+
+/// Resuelve la dirección de [lat]/[lng] reintentando ante fallos de red.
+///
+/// Devuelve `null` si tras todos los intentos no se obtuvo una dirección.
+Future<String?> _reverseGeocodeWithRetry(double lat, double lng) async {
+  for (var attempt = 0; attempt < _reverseGeocodeAttempts; attempt++) {
+    final address = await reverseGeocode(lat, lng);
+    if (address != null && address.isNotEmpty) return address;
+    if (attempt < _reverseGeocodeAttempts - 1) {
+      await Future<void>.delayed(_reverseGeocodeRetryDelay);
+    }
+  }
+  return null;
+}
+
+/// Texto, tipo y transporte de una ubicación.
+///
+/// [location] es `null` cuando no se pudo obtener una dirección: en ese caso
+/// nunca se usan las coordenadas crudas. [transport] solo viene cuando la
+/// ubicación coincide con una estación detectada.
+Future<(String? location, String type, String? transport)> _resolveLocationText({
   required double lat,
   required double lng,
   required String defaultType,
 }) async {
   if (PreferencesService.detectNearbyStation.value) {
-    final nearest = await GeojsonRepository.nearestStationNameWithin(
+    final nearest = await StationsRepository.nearestStationWithin(
       latitude: lat,
       longitude: lng,
-      maxMeters: GeojsonRepository.nearbyStationMaxMeters,
+      maxMeters: StationsRepository.nearbyStationMaxMeters,
     );
-    if (nearest != null && nearest.trim().isNotEmpty) {
-      return (nearest, 'Estacion cercana');
+    if (nearest != null && nearest.name.trim().isNotEmpty) {
+      return (nearest.name, 'Estacion cercana', nearest.system);
     }
   }
 
-  var locationText = '${lat.toStringAsFixed(6)}, ${lng.toStringAsFixed(6)}';
-  final address = await reverseGeocode(lat, lng);
-  if (address.isNotEmpty) {
-    locationText = address;
+  final address = await _reverseGeocodeWithRetry(lat, lng);
+  if (address == null || address.isEmpty) {
+    return (null, defaultType, null);
   }
-  return (locationText, defaultType);
+  return (address, defaultType, null);
+}
+
+void _showAddressError(ScaffoldMessengerState messenger) {
+  messenger.showSnackBar(
+    const SnackBar(content: Text(_addressErrorMessage)),
+  );
 }
 
 Future<void> _openMapAndSend(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
   final selectedPoint = await Navigator.of(context).push<LatLng>(
     MaterialPageRoute(builder: (_) => const MapScreen()),
   );
   if (selectedPoint == null) return;
 
-  final (locationText, type) = await _resolveLocationText(
+  final (location, type, transport) = await _resolveLocationText(
     lat: selectedPoint.latitude,
     lng: selectedPoint.longitude,
     defaultType: 'Buscada en el mapa',
   );
 
-  await _sendLocation(context, locationText, type);
+  if (location == null) {
+    _showAddressError(messenger);
+    return;
+  }
+  if (!context.mounted) return;
+
+  await _sendLocation(context, location, type, transport);
 }
 
 Future<void> _getCurrentLocationAndSend(BuildContext context) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final cancelled = ValueNotifier<bool>(false);
+  var dialogVisible = false;
+
+  // Cierra el diálogo de carga una sola vez y solo si sigue abierto.
+  void closeDialog() {
+    if (!dialogVisible) return;
+    dialogVisible = false;
+    // Si el usuario canceló, el propio botón ya cerró el diálogo.
+    if (cancelled.value) return;
+    if (context.mounted) Navigator.of(context).pop();
+  }
+
   try {
     final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!isServiceEnabled) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('El servicio de ubicacion esta desactivado')),
-        );
-      }
+      messenger.showSnackBar(
+        const SnackBar(content: Text('El servicio de ubicacion esta desactivado')),
+      );
       return;
     }
 
@@ -148,9 +223,12 @@ Future<void> _getCurrentLocationAndSend(BuildContext context) async {
         permission == LocationPermission.deniedForever) {
       return;
     }
+    if (!context.mounted) return;
 
-    final cancelled = ValueNotifier<bool>(false);
     unawaited(showGpsLoadingDialog(context, cancelled: cancelled));
+    dialogVisible = true;
+    // Deja que el diálogo se pinte antes de empezar a trabajar.
+    await WidgetsBinding.instance.endOfFrame;
 
     Position? position;
     try {
@@ -165,30 +243,37 @@ Future<void> _getCurrentLocationAndSend(BuildContext context) async {
     }
 
     if (cancelled.value) return;
-    if (context.mounted) Navigator.of(context).pop();
 
     if (position == null) {
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('No se pudo obtener tu ubicacion actual')),
-        );
-      }
+      closeDialog();
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se pudo obtener tu ubicacion actual')),
+      );
       return;
     }
 
-    final (locationText, type) = await _resolveLocationText(
+    // El diálogo se mantiene hasta resolver la dirección, no solo hasta el GPS.
+    final (location, type, transport) = await _resolveLocationText(
       lat: position.latitude,
       lng: position.longitude,
       defaultType: 'Ubicacion actual',
     );
 
-    await _sendLocation(context, locationText, type);
-  } catch (e) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Error al obtener la ubicacion')),
-      );
+    if (cancelled.value) return;
+    closeDialog();
+
+    if (location == null) {
+      _showAddressError(messenger);
+      return;
     }
+    if (!context.mounted) return;
+
+    await _sendLocation(context, location, type, transport);
+  } catch (e) {
+    closeDialog();
+    messenger.showSnackBar(
+      const SnackBar(content: Text('Error al obtener la ubicacion')),
+    );
   }
 }
 
@@ -211,7 +296,8 @@ class _ManualLocationTextState extends State<ManualLocationText> {
 
   Future<void> _categorizingLocation(String locationText, String type) async {
     if (locationText.trim().isEmpty) return;
-    await _sendLocation(context, locationText, type);
+    // La ubicación manual no tiene transporte asociado.
+    await _sendLocation(context, locationText, type, null);
   }
 
   @override
