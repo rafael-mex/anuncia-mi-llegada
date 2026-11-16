@@ -1,6 +1,6 @@
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
-import 'package:anuncia_mi_llegada/data/models/mi_model.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
+import 'package:anuncia_mi_llegada/data/models/mi_model.dart';
 import 'package:anuncia_mi_llegada/data/repositories/mi_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/screens/screens.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/selector_screen_layout.dart';
@@ -9,50 +9,6 @@ import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
-
-enum _SelectorStep { transports, lines, stations }
-
-class _StaggeredFadeIn extends StatefulWidget {
-  const _StaggeredFadeIn({required this.index, required this.child});
-
-  final int index;
-  final Widget child;
-
-  @override
-  State<_StaggeredFadeIn> createState() => _StaggeredFadeInState();
-}
-
-class _StaggeredFadeInState extends State<_StaggeredFadeIn>
-    with SingleTickerProviderStateMixin {
-  late final AnimationController _controller;
-  late final Animation<double> _opacity;
-
-  @override
-  void initState() {
-    super.initState();
-    _controller = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 300),
-    );
-    final start = (widget.index * 0.08).clamp(0.0, 0.6);
-    _opacity = CurvedAnimation(
-      parent: _controller,
-      curve: Interval(start, 1.0, curve: Curves.easeOut),
-    );
-    _controller.forward();
-  }
-
-  @override
-  void dispose() {
-    _controller.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return FadeTransition(opacity: _opacity, child: widget.child);
-  }
-}
 
 //Mapea del nombre del transporte con su categoría exacta
 String _transportCategory(String transportName) {
@@ -65,10 +21,12 @@ String _transportCategory(String transportName) {
     'Mexicable': 'MEXICABLE',
     'Tren Ligero': 'TREN LIGERO',
     'Trenes del Valle de México': 'TRENES V.M',
+    'Pumabús': 'PUMABÚS',
+    'RTP': 'RTP',
+    'Corredores Concesionados': 'CORREDORES',
   };
   return categories[transportName] ?? 'UBI.PERSONALIZADA';
 }
-//------------
 
 class SelectorScreen extends StatefulWidget {
   const SelectorScreen({super.key});
@@ -79,22 +37,17 @@ class SelectorScreen extends StatefulWidget {
   State<SelectorScreen> createState() => _SelectorScreenState();
 }
 
-//Estilo de texto: nunitoFamily
-final _nunitoFamily = TextStyle(
-  color: Colors.white,
-  height: 1,
-  fontFamily: 'Nunito',
-  fontSize: 17,
-  letterSpacing: 0,
-  fontWeight: FontWeight.w700,
-);
-
 class _SelectorScreenState extends State<SelectorScreen> {
   late Future<List<TransportsModel>> _transportsFuture;
 
-  _SelectorStep _step = _SelectorStep.transports;
+  SelectorStep _step = SelectorStep.transports;
   TransportsModel? _transport;
   LinesModel? _line;
+  AvenuesModel? _avenue;
+  //Dirección que se está mostrando de la línea actual (0 = ida, 1 = regreso).
+  int _direction = 0;
+  //Verdadero mientras se carga la otra dirección (deshabilita el botón).
+  bool _isReversing = false;
 
   @override
   void initState() {
@@ -110,9 +63,12 @@ class _SelectorScreenState extends State<SelectorScreen> {
 
   void _loadTransports() {
     setState(() {
-      _step = _SelectorStep.transports;
+      _step = SelectorStep.transports;
       _transport = null;
       _line = null;
+      _avenue = null;
+      _direction = 0;
+      _isReversing = false;
       _transportsFuture = MiRepository().loadTransports(
         showLineNamesInMessage:
             PreferencesService.willBeShowedLineNamesInMessage.value,
@@ -133,234 +89,176 @@ class _SelectorScreenState extends State<SelectorScreen> {
     );
     super.dispose();
   }
-  // ------------------------------------------
 
   //Selector del transporte
   void _selectTransport(TransportsModel transport) {
     setState(() {
       _transport = transport;
       _line = null;
-      _step = _SelectorStep.lines;
+      _avenue = null;
+      _direction = 0;
+      _step = SelectorStep.lines;
     });
   }
-  // ------------------------------------------
 
   //Selector de la línea
   void _selectLine(LinesModel line) {
     setState(() {
       _line = line;
-      _step = _SelectorStep.stations;
+      _avenue = null;
+      _direction = 0;
+      _step = line.hasAvenues ? SelectorStep.avenues : SelectorStep.stations;
     });
   }
-  // ------------------------------------------
+
+  //Selector de la avenida
+  void _selectAvenue(AvenuesModel avenue) {
+    setState(() {
+      _avenue = avenue;
+      _step = SelectorStep.stations;
+    });
+  }
+
+  //Invierte la dirección de la línea actual (ida <-> regreso). En las líneas
+  //simétricas la vuelta es la ida en orden inverso.
+  Future<void> _reverseDirection() async {
+    final line = _line;
+    if (line == null || _isReversing) return;
+
+    final newDirection = _direction == 0 ? 1 : 0;
+    setState(() => _isReversing = true);
+
+    try {
+      final reversed = await MiRepository().loadLineDirection(
+        line: line,
+        direction: newDirection,
+        showInstitutionsName:
+            PreferencesService.willBeShowedInstitutionsName.value,
+      );
+      if (!mounted) return;
+
+      setState(() {
+        _line = reversed;
+        _direction = newDirection;
+        _isReversing = false;
+
+        //La avenida elegida puede no existir en la otra dirección: si es así,
+        //regresamos al paso de avenidas para que el usuario elija de nuevo.
+        final avenue = _avenue;
+        if (avenue != null) {
+          final match = _avenueByName(reversed.avenues, avenue.name);
+          if (match == null) {
+            _avenue = null;
+            _step = SelectorStep.avenues;
+          } else {
+            _avenue = match;
+          }
+        }
+      });
+    } catch (error) {
+      if (!mounted) return;
+      setState(() => _isReversing = false);
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('No se pudo invertir la dirección: $error')),
+      );
+    }
+  }
+
+  AvenuesModel? _avenueByName(List<AvenuesModel> avenues, String name) {
+    for (final avenue in avenues) {
+      if (avenue.name == name) return avenue;
+    }
+    return null;
+  }
 
   //Retroceder
   void _goBack() {
     setState(() {
       switch (_step) {
-        case _SelectorStep.stations:
-          _step = _SelectorStep.lines;
-        case _SelectorStep.lines || _SelectorStep.transports:
-          _step = _SelectorStep.transports;
+        case SelectorStep.stations:
+          _step = (_line?.hasAvenues ?? false)
+              ? SelectorStep.avenues
+              : SelectorStep.lines;
+        case SelectorStep.avenues:
+          _step = SelectorStep.lines;
+        case SelectorStep.lines || SelectorStep.transports:
+          _step = SelectorStep.transports;
       }
     });
   }
-  // ------------------------------------------
 
-  // Función de mandar el mensaje a la app elegida por el usuario
-  Future<SendMessageResult> sendMessage(String mensajeFinal) async {
-    return await SendMessageHelper.sendMessage(mensajeFinal);
-  }
-  // ------------------------------------------
+  // Envía el mensaje cuando solo se menciona el nombre de la línea
+  Future<void> _sendLineOnlyMessage(LinesModel line) async {
+    final messageBody = PreferencesService.messageBody.value;
+    final namesInLowerCase = line.lineNameInMessage.toLowerCase();
+    final whichLineDIdYouChoosed =
+        (namesInLowerCase.startsWith('tren') ||
+            namesInLowerCase.startsWith('suburbano') ||
+            namesInLowerCase.startsWith('insurgente') ||
+            namesInLowerCase.startsWith('servicio'))
+        ? 'el'
+        : 'la';
 
-  // Títulos de los selectores
-  String get _title {
-    switch (_step) {
-      case _SelectorStep.transports:
-        return 'Selecciona un \n medio de transporte:';
-      case _SelectorStep.lines:
-        return 'Selecciona la línea:';
-      case _SelectorStep.stations:
-        return 'Selecciona la estación:';
+    final mensajeFinal =
+        '$messageBody $whichLineDIdYouChoosed ${line.lineNameInMessage}';
+
+    final result = await SendMessageHelper.sendMessage(mensajeFinal);
+
+    if (result == SendMessageResult.success) {
+      final newHistoryItem = HistoryItems(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        stationName: line.lineNameInMessage,
+        transportAndLineName:
+            'Transporte: ${_transport?.name ?? ''} - ${line.name}',
+        category: 'LÍNEAS',
+        messageTime: DateTime.now(),
+      );
+      await PreferencesService.saveToHistoryItems(newHistoryItem);
+    } else if (mounted) {
+      await SendMessageHelper.showSendMessageError(context, result);
     }
   }
-  // ------------------------------------------
 
-  double get _titleTopOffset {
-    switch (_step) {
-      case _SelectorStep.transports:
-        return 16;
-      case _SelectorStep.lines:
-      case _SelectorStep.stations:
-        return 25;
+  // Envía el mensaje cuando se selecciona una estación o parada
+  Future<void> _sendStationMessage(LinesModel line, String station) async {
+    final messageBody = PreferencesService.messageBody.value;
+    final showTransportsName =
+        PreferencesService.willBeShowedTransportName.value;
+    final transportsName = _transport?.name ?? '';
+    final youSelectedTrains =
+        transportsName.contains('Trenes') ||
+        transportsName.contains('Valle de México');
+
+    final String mensajeFinal;
+    if (showTransportsName) {
+      if (youSelectedTrains) {
+        final lineName = line.name
+            .replaceAll(RegExp(r'\s*\([^)]*\)'), '')
+            .trim();
+        mensajeFinal = '$messageBody la estación del tren $lineName: $station';
+      } else {
+        mensajeFinal = '$messageBody la estación del $transportsName: $station';
+      }
+    } else {
+      mensajeFinal = '$messageBody $station';
+    }
+
+    final result = await SendMessageHelper.sendMessage(mensajeFinal);
+
+    if (result == SendMessageResult.success) {
+      final newHistoryItem = HistoryItems(
+        id: DateTime.now().millisecondsSinceEpoch.toString(),
+        stationName: station,
+        transportAndLineName:
+            'Transporte: ${_transport?.name ?? ''} - ${line.name}',
+        category: _transportCategory(_transport?.name ?? ''),
+        messageTime: DateTime.now(),
+      );
+      await PreferencesService.saveToHistoryItems(newHistoryItem);
+    } else if (mounted) {
+      await SendMessageHelper.showSendMessageError(context, result);
     }
   }
-
-  //Pasos de los selectores:
-  List<Widget> _listItems(List<TransportsModel> transports) {
-    switch (_step) {
-      //Paso 1: Seleccionar transportes
-      case _SelectorStep.transports:
-        return [
-          for (final (index, transport) in transports.indexed)
-            _StaggeredFadeIn(
-              index: index,
-              child: ListTile(
-                title: Text(transport.name, style: _nunitoFamily),
-                onTap: () => _selectTransport(transport),
-              ),
-            ),
-          //Opción de usar la ubicación personalizada
-          _StaggeredFadeIn(
-            index: transports.length,
-            child: ListTile(
-              title: Text('Usar ubicación personalizada', style: _nunitoFamily),
-              trailing: Icon(
-                Icons.arrow_forward_ios_rounded,
-                color: Colors.white,
-              ),
-              onTap: () {
-                context.pushNamed(CustomLocationScreen.name);
-              },
-            ),
-          ),
-
-          //------------------------------------------
-        ];
-      //Paso 2: Seleccionar líneas
-      case _SelectorStep.lines:
-        final lines = _transport?.lines ?? const <LinesModel>[];
-        return [
-          for (final (index, line) in lines.indexed)
-            _StaggeredFadeIn(
-              index: index,
-              child: ListTile(
-                title: Text(line.name, style: _nunitoFamily),
-                onTap: () => _selectLine(line),
-              ),
-            ),
-        ];
-      //Paso 3: Seleccionar estaciones
-      case _SelectorStep.stations:
-        final line = _line!;
-        final hasLineNameInMessage = line.lineNameInMessage.isNotEmpty;
-        final specialTileCount = hasLineNameInMessage ? 1 : 0;
-
-        final transportsName = _transport?.name ?? '';
-        final youSelectedTrains =
-            transportsName.contains('Trenes') ||
-            transportsName.contains('Valle de México');
-
-        return [
-          if (hasLineNameInMessage)
-            _StaggeredFadeIn(
-              index: 0,
-              child: ListTile(
-                //Sugerencia de msostrar el nombre de la línea entre las opciones
-                title: Text(
-                  'Únicamente mencionar el nombre de la línea',
-                  style: _nunitoFamily,
-                ),
-                onTap: () async {
-                  // -------------  Construcción del mensaje, si este habla unicamente de la línea elegida
-                  final messageBody = PreferencesService.messageBody.value;
-                  final namesInLowerCase = line.lineNameInMessage.toLowerCase();
-                  final whichLineDIdYouChoosed =
-                      (namesInLowerCase.startsWith('tren') ||
-                          namesInLowerCase.startsWith('suburbano') ||
-                          namesInLowerCase.startsWith('insurgente') ||
-                          namesInLowerCase.startsWith('servicio'))
-                      ? 'el'
-                      : 'la';
-
-                  final String mensajeFinal;
-                  if (youSelectedTrains) {
-                    if (youSelectedTrains) {
-                      mensajeFinal =
-                          '$messageBody $whichLineDIdYouChoosed ${line.lineNameInMessage}';
-                    } else {
-                      mensajeFinal =
-                          '$messageBody $transportsName, ${line.lineNameInMessage}';
-                    }
-                  } else {
-                    mensajeFinal =
-                        '$messageBody $whichLineDIdYouChoosed ${line.lineNameInMessage}';
-                  }
-
-                  final result = await SendMessageHelper.sendMessage(
-                    mensajeFinal,
-                  );
-
-                  if (result == SendMessageResult.success) {
-                    final newHistoryItem = HistoryItems(
-                      id: DateTime.now().millisecondsSinceEpoch.toString(),
-                      stationName: line.lineNameInMessage,
-                      transportAndLineName:
-                          'Transporte: ${_transport?.name ?? ''} - ${line.name}',
-                      category: 'LÍNEAS',
-                      messageTime: DateTime.now(),
-                    );
-                    await PreferencesService.saveToHistoryItems(newHistoryItem);
-                  } else if (mounted) {
-                    await SendMessageHelper.showSendMessageError(context, result);
-                  }
-                },
-              ),
-            ),
-          for (final (index, station) in line.stations.indexed)
-            _StaggeredFadeIn(
-              index: specialTileCount + index,
-              child: ListTile(
-                title: Text(station, style: _nunitoFamily),
-                onTap: () async {
-                  // -------------  Construcción del mensaje, si este habla de una estación
-                  final messageBody = PreferencesService.messageBody.value;
-                  final showTransportsName =
-                      PreferencesService.willBeShowedTransportName.value;
-
-                  final String mensajeFinal;
-                  if (showTransportsName) {
-                    if (youSelectedTrains) {
-                      final lineName = line.name
-                          .replaceAll(RegExp(r'\s*\([^)]*\)'), '')
-                          .trim();
-                      mensajeFinal =
-                          '$messageBody la estación del tren $lineName: $station';
-                    } else {
-                      mensajeFinal =
-                          '$messageBody la estación del $transportsName: $station';
-                    }
-                  } else {
-                    mensajeFinal = '$messageBody $station';
-                  }
-
-                  final result = await SendMessageHelper.sendMessage(
-                    mensajeFinal,
-                  );
-
-                  if (result == SendMessageResult.success) {
-                    final newHistoryItem = HistoryItems(
-                      id: DateTime.now().millisecondsSinceEpoch.toString(),
-                      stationName: station,
-                      transportAndLineName:
-                          'Transporte: ${_transport?.name ?? ''} - ${line.name}',
-                      category: _transportCategory(_transport?.name ?? ''),
-                      messageTime: DateTime.now(),
-                    );
-                    await PreferencesService.saveToHistoryItems(newHistoryItem);
-                  } else if (mounted) {
-                    await SendMessageHelper.showSendMessageError(
-                      context,
-                      result,
-                    );
-                  }
-                },
-              ),
-            ),
-        ];
-    }
-  }
-  // ------------------------------------------
 
   //Construcción de la pantalla
   @override
@@ -379,63 +277,58 @@ class _SelectorScreenState extends State<SelectorScreen> {
               color: isDark ? null : AppTheme.backgroundColorLM,
               gradient: isDark ? AppTheme.backgroundColorDM : null,
             ),
-          //-------------------------------------
-          child: SelectorScreenLayout(
-            /* Return Button: */ showReturnButton:
-                _step != _SelectorStep.transports,
-            onReturnTap: _goBack,
-            //------------------
-            selector: FutureBuilder<List<TransportsModel>>(
-              future: _transportsFuture,
-              builder: (context, snapshot) {
-                //Indicador de progreso de carga del selector
-                if (snapshot.connectionState == ConnectionState.waiting) {
-                  return const SizedBox(
-                    width: 340,
-                    height: double.infinity,
-                    child: Center(child: CircularProgressIndicator()),
-                  );
-                }
-                //---------------------------------------------
+            //-------------------------------------
+            child: SelectorScreenLayout(
+              /* Return Button: */ showReturnButton:
+                  _step != SelectorStep.transports,
+              onReturnTap: _goBack,
+              //------------------
+              selector: FutureBuilder<List<TransportsModel>>(
+                future: _transportsFuture,
+                builder: (context, snapshot) {
+                  //Indicador de progreso de carga del selector
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const SizedBox(
+                      width: 340,
+                      height: double.infinity,
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+                  //---------------------------------------------
 
-                //Captura de errores
-                if (snapshot.hasError) {
-                  return Center(
-                    child: Text(
-                      'No se supone que debería de haber esto ;( : ${snapshot.error}',
-                    ),
-                  );
-                }
-                //-------------------
+                  //Captura de errores
+                  if (snapshot.hasError) {
+                    return Center(
+                      child: Text(
+                        'No se supone que debería de haber esto ;( : ${snapshot.error}',
+                      ),
+                    );
+                  }
+                  //-------------------
 
-                final transports = snapshot.data ?? [];
-                return AnimatedSwitcher(
-                  duration: const Duration(milliseconds: 350),
-                  switchInCurve: Curves.easeOut,
-                  switchOutCurve: Curves.easeIn,
-                  transitionBuilder: (child, animation) => FadeTransition(
-                    opacity: animation,
-                    child: SlideTransition(
-                      position: Tween<Offset>(
-                        begin: const Offset(0, 0.03),
-                        end: Offset.zero,
-                      ).animate(animation),
-                      child: child,
-                    ),
-                  ),
-                  //--------------------------------------------------------
-
+                  final transports = snapshot.data ?? [];
                   //SelectorWidget
-                  child: SelectorWidget(
-                    key: ValueKey<_SelectorStep>(_step),
-                    selectorsTitle: _title,
-                    titleTopOffset: _titleTopOffset,
-                    listItems: _listItems(transports),
-                  ),
+                  return SelectorWidget(
+                    step: _step,
+                    transports: transports,
+                    transport: _transport,
+                    line: _line,
+                    avenue: _avenue,
+                    direction: _direction,
+                    isReversing: _isReversing,
+                    onReverse: _reverseDirection,
+                    onTransportSelected: _selectTransport,
+                    onLineSelected: _selectLine,
+                    onAvenueSelected: _selectAvenue,
+                    onCustomLocationTap: () =>
+                        context.pushNamed(CustomLocationScreen.name),
+                    onLineOnlySelected: _sendLineOnlyMessage,
+                    onStationSelected: _sendStationMessage,
+                  );
                   //----------------
-                );
-              },
-            ))
+                },
+              ),
+            ),
           );
         },
       ),
