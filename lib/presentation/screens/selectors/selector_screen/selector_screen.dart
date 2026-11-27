@@ -7,6 +7,7 @@ import 'package:anuncia_mi_llegada/presentation/widgets/layouts/selector_screen_
 import 'package:anuncia_mi_llegada/presentation/widgets/selector/selector_widget.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -210,6 +211,8 @@ class _SelectorScreenState extends State<SelectorScreen> {
         stationName: line.lineNameInMessage,
         transportAndLineName:
             'Transporte: ${_transport?.name ?? ''} - ${line.name}',
+        transportName: _transport?.name ?? '',
+        lineName: line.name,
         category: 'LÍNEAS',
         messageTime: DateTime.now(),
       );
@@ -221,27 +224,14 @@ class _SelectorScreenState extends State<SelectorScreen> {
 
   // Envía el mensaje cuando se selecciona una estación o parada
   Future<void> _sendStationMessage(LinesModel line, String station) async {
-    final messageBody = PreferencesService.messageBody.value;
-    final showTransportsName =
-        PreferencesService.willBeShowedTransportName.value;
-    final transportsName = _transport?.name ?? '';
-    final youSelectedTrains =
-        transportsName.contains('Trenes') ||
-        transportsName.contains('Valle de México');
-
-    final String mensajeFinal;
-    if (showTransportsName) {
-      if (youSelectedTrains) {
-        final lineName = line.name
-            .replaceAll(RegExp(r'\s*\([^)]*\)'), '')
-            .trim();
-        mensajeFinal = '$messageBody la estación del tren $lineName: $station';
-      } else {
-        mensajeFinal = '$messageBody la estación del $transportsName: $station';
-      }
-    } else {
-      mensajeFinal = '$messageBody $station';
-    }
+    final mensajeFinal = buildStationMessage(
+      messageBody: PreferencesService.messageBody.value,
+      stationName: station,
+      showTransportName:
+          PreferencesService.willBeShowedTransportName.value,
+      transportName: _transport?.name,
+      lineName: line.name,
+    );
 
     final result = await SendMessageHelper.sendMessage(mensajeFinal);
 
@@ -251,6 +241,8 @@ class _SelectorScreenState extends State<SelectorScreen> {
         stationName: station,
         transportAndLineName:
             'Transporte: ${_transport?.name ?? ''} - ${line.name}',
+        transportName: _transport?.name ?? '',
+        lineName: line.name,
         category: _transportCategory(_transport?.name ?? ''),
         messageTime: DateTime.now(),
       );

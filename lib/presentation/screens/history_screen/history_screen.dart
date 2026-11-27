@@ -5,6 +5,7 @@ import 'package:anuncia_mi_llegada/presentation/widgets/layouts/history_screen_l
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -35,7 +36,16 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Future<void> _resendMessage(HistoryItems record) async {
     final messageBody = PreferencesService.messageBody.value;
-    final mensajeFinal = '$messageBody ${record.stationName}';
+    final mensajeFinal = record.category == 'LÍNEAS'
+        ? '$messageBody ${record.stationName}'
+        : buildStationMessage(
+            messageBody: messageBody,
+            stationName: record.stationName,
+            showTransportName:
+                PreferencesService.willBeShowedTransportName.value,
+            transportName: record.transportName,
+            lineName: record.lineName,
+          );
 
     final result = await SendMessageHelper.sendMessage(mensajeFinal);
 
@@ -52,6 +62,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
       id: DateTime.now().millisecondsSinceEpoch.toString(),
       stationName: record.stationName,
       transportAndLineName: record.transportAndLineName,
+      transportName: record.transportName,
+      lineName: record.lineName,
       category: record.category,
       messageTime: DateTime.now(),
     );
