@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import '../../config/preferences/preferences_service.dart';
+import '../models/nearby_station.dart';
 import '../models/nearby_station_transport.dart';
 import '../models/station_point.dart';
 import 'movilidad_db_repository.dart';
@@ -55,5 +56,44 @@ class StationsRepository {
       );
     }
     return null;
+  }
+
+  /// Estaciones dentro de [maxMeters], ordenadas de menor a mayor distancia.
+  ///
+  /// Solo se consideran los sistemas elegidos en Ajustes y se limita la lista
+  /// para no llenar la pantalla con estaciones demasiado lejanas.
+  static Future<List<NearbyStation>> nearestStationsWithin({
+    required double latitude,
+    required double longitude,
+    required double maxMeters,
+    int limit = 20,
+    Set<String>? allowedSystems,
+  }) async {
+    final stations = await loadAllStations();
+    final allowed = allowedSystems ?? defaultNearbyStationSystems;
+    final origin = LatLng(latitude, longitude);
+    final showInstitutions =
+        PreferencesService.willBeShowedInstitutionsName.value;
+
+    final nearby = <NearbyStation>[];
+    for (final station in stations) {
+      if (!allowed.contains(station.system)) continue;
+      final distance = _distance.as(
+        LengthUnit.Meter,
+        origin,
+        LatLng(station.latitude, station.longitude),
+      );
+      if (distance <= maxMeters) {
+        nearby.add(
+          NearbyStation(
+            station: station.withDisplayName(showInstitutions),
+            distanceMeters: distance,
+          ),
+        );
+      }
+    }
+
+    nearby.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
+    return nearby.take(limit).toList();
   }
 }

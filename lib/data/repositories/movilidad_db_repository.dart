@@ -181,8 +181,14 @@ class MovilidadDbRepository {
 
     final db = await _database();
     final rows = db.select(
-      'SELECT name, name_sig, system_label, lat, lon FROM stations '
-      'WHERE lat IS NOT NULL AND lon IS NOT NULL',
+      'SELECT s.name AS name, s.name_sig AS name_sig, '
+      's.system_label AS system_label, s.lat AS lat, s.lon AS lon, '
+      'MAX(l.name) AS line_name '
+      'FROM stations s '
+      'LEFT JOIN line_stops ls ON ls.station_id = s.id '
+      'LEFT JOIN lines l ON l.id = ls.line_id '
+      'WHERE s.lat IS NOT NULL AND s.lon IS NOT NULL '
+      'GROUP BY s.id',
     );
 
     final stations = <StationPoint>[
@@ -191,6 +197,7 @@ class MovilidadDbRepository {
           name: row['name'] as String,
           nameSig: row['name_sig'] as String?,
           system: (row['system_label'] as String?) ?? '',
+          line: row['line_name'] as String?,
           latitude: (row['lat'] as num).toDouble(),
           longitude: (row['lon'] as num).toDouble(),
         ),
