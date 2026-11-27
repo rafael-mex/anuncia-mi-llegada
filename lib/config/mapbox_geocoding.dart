@@ -81,11 +81,15 @@ Future<String?> reverseGeocode(
   }
 }
 
-Future<List<MapboxPlace>> forwardGeocode(
+/// Devuelve `null` cuando la búsqueda no se pudo completar (sin token,
+/// sin conexión, timeout o respuesta inválida) y una lista vacía cuando Mapbox
+/// respondió correctamente pero sin resultados.
+Future<List<MapboxPlace>?> forwardGeocode(
   String query, {
   LatLng? proximity,
+  Duration timeout = const Duration(seconds: 8),
 }) async {
-  if (mapboxAccessToken.isEmpty) return const [];
+  if (mapboxAccessToken.isEmpty) return null;
   if (query.trim().isEmpty) return const [];
 
   final encodedQuery = Uri.encodeQueryComponent(query.trim());
@@ -98,12 +102,12 @@ Future<List<MapboxPlace>> forwardGeocode(
   );
 
   try {
-    final response = await http.get(uri);
+    final response = await http.get(uri).timeout(timeout);
     if (response.statusCode != 200) {
       debugPrint(
         'Mapbox búsqueda devolvió ${response.statusCode}: ${response.body}',
       );
-      return const [];
+      return null;
     }
 
     final json = jsonDecode(response.body) as Map<String, dynamic>;
@@ -130,6 +134,6 @@ Future<List<MapboxPlace>> forwardGeocode(
     return places;
   } catch (e) {
     debugPrint("Parece que hubo un error al buscar lugares ;( : $e");
-    return const [];
+    return null;
   }
 }

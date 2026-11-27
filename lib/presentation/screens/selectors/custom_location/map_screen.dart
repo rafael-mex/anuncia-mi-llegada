@@ -25,7 +25,12 @@ class _MapScreenState extends State<MapScreen> {
   Timer? _debounce;
   List<MapboxPlace> _searchResults = const [];
   bool _isSearching = false;
-  bool _searchFailed = false;
+  bool _searchEmpty = false;
+  bool _searchError = false;
+
+  /// Cambia en cada consulta para ignorar respuestas tardías de búsquedas
+  /// anteriores que lleguen después de que el usuario haya escrito de nuevo.
+  int _searchGeneration = 0;
 
   @override
   void initState() {
@@ -110,11 +115,14 @@ class _MapScreenState extends State<MapScreen> {
 
   void _onSearchChanged(String query) {
     _debounce?.cancel();
+    final generation = ++_searchGeneration;
+
     if (query.trim().isEmpty) {
       setState(() {
         _searchResults = const [];
         _isSearching = false;
-        _searchFailed = false;
+        _searchEmpty = false;
+        _searchError = false;
       });
       return;
     }
@@ -123,7 +131,8 @@ class _MapScreenState extends State<MapScreen> {
       setState(() {
         _searchResults = const [];
         _isSearching = false;
-        _searchFailed = true;
+        _searchEmpty = false;
+        _searchError = true;
       });
       return;
     }
@@ -131,14 +140,16 @@ class _MapScreenState extends State<MapScreen> {
     _debounce = Timer(const Duration(milliseconds: 500), () async {
       setState(() {
         _isSearching = true;
-        _searchFailed = false;
+        _searchEmpty = false;
+        _searchError = false;
       });
       final results = await forwardGeocode(query, proximity: _fallbackCenter);
-      if (!mounted) return;
+      if (!mounted || generation != _searchGeneration) return;
       setState(() {
-        _searchResults = results;
+        _searchResults = results ?? const [];
         _isSearching = false;
-        _searchFailed = results.isEmpty;
+        _searchEmpty = results != null && results.isEmpty;
+        _searchError = results == null;
       });
     });
   }
@@ -146,8 +157,13 @@ class _MapScreenState extends State<MapScreen> {
   Future<void> _moveToPlace(MapboxPlace place) async {
     _searchController.clear();
     _debounce?.cancel();
+    _searchGeneration++;
     FocusManager.instance.primaryFocus?.unfocus();
-    setState(() => _searchResults = const []);
+    setState(() {
+      _searchResults = const [];
+      _searchEmpty = false;
+      _searchError = false;
+    });
 
     await _mapboxMap?.flyTo(
       mapbox.CameraOptions(
@@ -315,7 +331,7 @@ class _MapScreenState extends State<MapScreen> {
                 ),
               ),
             ),
-          if (_searchFailed)
+          if (_searchEmpty || _searchError)
             Positioned(
               top: 168,
               left: 78,
@@ -329,7 +345,7 @@ class _MapScreenState extends State<MapScreen> {
                   child: Row(
                     children: [
                       Icon(
-                        mapboxAccessToken.isEmpty
+                        mapboxAccessToken.isEmpty || _searchError
                             ? Icons.error_outline
                             : Icons.search_off,
                         color: const Color(0xFFF69346),
@@ -340,7 +356,10 @@ class _MapScreenState extends State<MapScreen> {
                           mapboxAccessToken.isEmpty
                               ? 'Falta configurar el token de Mapbox '
                                     '(mapbox.env)'
-                              : 'No se encontraron resultados',
+                              : _searchError
+                                  ? 'No se pudo buscar. Revisa tu conexión '
+                                        'e inténtalo de nuevo.'
+                                  : 'No se encontraron resultados',
                           style: AppTheme.nunitoFamilySubtitle.copyWith(
                             color: const Color(0xFF4A4A4A),
                           ),
