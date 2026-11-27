@@ -119,7 +119,7 @@ class _TransportsList extends StatelessWidget {
                     textOfButton: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 260),
                       child: Text(
-                        'No detectar ninguna \nestación al estar cerca de una',
+                        'Deseleccionar todo',
                         textAlign: TextAlign.center,
                         style: AppTheme.nunitoFamilyCustomButton.copyWith(
                           fontSize: 12,
