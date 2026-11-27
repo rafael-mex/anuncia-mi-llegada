@@ -28,3 +28,21 @@ String buildStationMessage({
 
   return '$messageBody la estación del $transport: $station';
 }
+
+/// Categoría usada al guardar un mensaje en el historial.
+String transportCategory(String transportName) {
+  const categories = <String, String>{
+    'Metro': 'METRO',
+    'Metrobús': 'METROBÚS',
+    'Trolebús': 'TROLEBÚS',
+    'Cablebús': 'CABLEBÚS',
+    'Mexibús': 'MEXÍBUS',
+    'Mexicable': 'MEXICABLE',
+    'Tren Ligero': 'TREN LIGERO',
+    'Trenes del Valle de México': 'TRENES V.M',
+    'Pumabús': 'PUMABÚS',
+    'RTP': 'RTP',
+    'Corredores Concesionados': 'CORREDORES',
+  };
+  return categories[transportName] ?? 'UBI.PERSONALIZADA';
+}

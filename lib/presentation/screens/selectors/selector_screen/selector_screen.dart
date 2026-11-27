@@ -12,24 +12,6 @@ import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-//Mapea del nombre del transporte con su categoría exacta
-String _transportCategory(String transportName) {
-  const categories = <String, String>{
-    'Metro': 'METRO',
-    'Metrobús': 'METROBÚS',
-    'Trolebús': 'TROLEBÚS',
-    'Cablebús': 'CABLEBÚS',
-    'Mexibús': 'MEXÍBUS',
-    'Mexicable': 'MEXICABLE',
-    'Tren Ligero': 'TREN LIGERO',
-    'Trenes del Valle de México': 'TRENES V.M',
-    'Pumabús': 'PUMABÚS',
-    'RTP': 'RTP',
-    'Corredores Concesionados': 'CORREDORES',
-  };
-  return categories[transportName] ?? 'UBI.PERSONALIZADA';
-}
-
 class SelectorScreen extends StatefulWidget {
   const SelectorScreen({super.key});
 
@@ -256,7 +238,7 @@ class _SelectorScreenState extends State<SelectorScreen> {
             'Transporte: ${_transport?.name ?? ''} - ${line.name}',
         transportName: _transport?.name ?? '',
         lineName: line.name,
-        category: _transportCategory(_transport?.name ?? ''),
+        category: transportCategory(_transport?.name ?? ''),
         messageTime: DateTime.now(),
       );
       await PreferencesService.saveToHistoryItems(newHistoryItem);

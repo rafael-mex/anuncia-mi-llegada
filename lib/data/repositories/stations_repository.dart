@@ -62,7 +62,7 @@ class StationsRepository {
   ///
   /// Solo se consideran los sistemas elegidos en Ajustes y se limita la lista
   /// para no llenar la pantalla con estaciones demasiado lejanas.
-  static Future<List<NearbyStation>> nearestStationsWithin({
+  static Future<List<NearbyStation>> nearbyStationsWithin({
     required double latitude,
     required double longitude,
     required double maxMeters,
@@ -96,4 +96,19 @@ class StationsRepository {
     nearby.sort((a, b) => a.distanceMeters.compareTo(b.distanceMeters));
     return nearby.take(limit).toList();
   }
+
+  /// Alias conservado para el código que usaba el nombre anterior.
+  static Future<List<NearbyStation>> nearestStationsWithin({
+    required double latitude,
+    required double longitude,
+    required double maxMeters,
+    int limit = 20,
+    Set<String>? allowedSystems,
+  }) => nearbyStationsWithin(
+    latitude: latitude,
+    longitude: longitude,
+    maxMeters: maxMeters,
+    limit: limit,
+    allowedSystems: allowedSystems,
+  );
 }

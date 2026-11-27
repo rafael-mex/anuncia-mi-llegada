@@ -25,7 +25,7 @@ void main() {
     final stations = await StationsRepository.loadAllStations();
     final origin = stations.firstWhere((station) => station.latitude != 0);
 
-    final nearby = await StationsRepository.nearestStationsWithin(
+    final nearby = await StationsRepository.nearbyStationsWithin(
       latitude: origin.latitude,
       longitude: origin.longitude,
       maxMeters: 1000,

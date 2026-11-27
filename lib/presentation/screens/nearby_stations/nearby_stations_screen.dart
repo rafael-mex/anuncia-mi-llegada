@@ -80,7 +80,7 @@ class _NearbyStationsScreenState extends State<NearbyStationsScreen> {
       return;
     }
 
-    final stations = await StationsRepository.nearestStationsWithin(
+    final stations = await StationsRepository.nearbyStationsWithin(
       latitude: position.latitude,
       longitude: position.longitude,
       maxMeters: _maxMeters,

@@ -82,16 +82,15 @@ class NearbyStationsList extends StatelessWidget {
   const NearbyStationsList({
     required this.stations,
     required this.onTap,
+    this.scrollController,
     super.key,
   });
 
   final List<NearbyStation> stations;
   final ValueChanged<NearbyStation> onTap;
+  final ScrollController? scrollController;
 
-  static String formatDistance(double meters) {
-    if (meters < 1000) return '${meters.round()} m';
-    return '${(meters / 1000).toStringAsFixed(1)} km';
-  }
+  static String formatDistance(double meters) => '${meters.round()} m';
 
   static String subtitleOf(NearbyStation item) {
     final station = item.station;
@@ -106,6 +105,7 @@ class NearbyStationsList extends StatelessWidget {
   Widget build(BuildContext context) {
     return ListView.separated(
       key: const ValueKey('nearby_stations_list'),
+      controller: scrollController,
       padding: const EdgeInsets.symmetric(horizontal: 16),
       itemCount: stations.length,
       separatorBuilder: (_, _) => const Divider(height: 1),

@@ -5,9 +5,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('formatea metros y kilómetros', () {
+  test('siempre muestra la distancia en metros', () {
     expect(NearbyStationsList.formatDistance(120.4), '120 m');
-    expect(NearbyStationsList.formatDistance(1500), '1.5 km');
+    expect(NearbyStationsList.formatDistance(1500), '1500 m');
   });
 
   testWidgets('muestra distancia, transporte y línea y permite elegir', (
@@ -43,5 +43,24 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(selected, same(station));
+  });
+
+  testWidgets('usa el ScrollController que recibe', (tester) async {
+    final controller = ScrollController();
+    addTearDown(controller.dispose);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: NearbyStationsList(
+            stations: const [],
+            onTap: (_) {},
+            scrollController: controller,
+          ),
+        ),
+      ),
+    );
+
+    expect(controller.hasClients, isTrue);
   });
 }

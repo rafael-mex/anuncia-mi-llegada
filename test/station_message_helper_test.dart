@@ -102,4 +102,10 @@ void main() {
       expect(record.lineName, 'Línea 11 (Chalco - Santa Marta)');
     });
   });
+
+  test('transportCategory mapea los sistemas conocidos', () {
+    expect(transportCategory('Metro'), 'METRO');
+    expect(transportCategory('Trenes del Valle de México'), 'TRENES V.M');
+    expect(transportCategory('Sistema nuevo'), 'UBI.PERSONALIZADA');
+  });
 }

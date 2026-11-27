@@ -7,11 +7,16 @@ import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/config/router/app_router.dart';
 import 'package:anuncia_mi_llegada/config/shake/shake_action.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
+import 'package:anuncia_mi_llegada/data/models/nearby_station.dart';
+import 'package:anuncia_mi_llegada/data/models/station_point.dart';
 import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
+import 'package:anuncia_mi_llegada/presentation/widgets/layouts/nearby_stations_screen_layout.dart';
+import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/sos_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
@@ -46,6 +51,10 @@ class ShakeActions {
   static DateTime? _lastShake;
   static ShakeSelectorHandlers? _selectorHandlers;
 
+  /// Evita que varias sacudidas abran hojas encimadas mientras una ya está
+  /// abierta o todavía se está cargando la ubicación.
+  static bool _isSheetOpen = false;
+
   static void registerSelectorHandlers(ShakeSelectorHandlers handlers) {
     _selectorHandlers = handlers;
   }
@@ -58,6 +67,7 @@ class ShakeActions {
   static void resetForTesting() {
     _lastShake = null;
     _selectorHandlers = null;
+    _isSheetOpen = false;
   }
 
   static void onShake() {
@@ -74,7 +84,8 @@ class ShakeActions {
       case ShakeAction.none:
         return;
       case ShakeAction.nearbyStations:
-        appRouter.go('/nearby_stations');
+        final context = rootNavigatorKey.currentContext;
+        if (context != null) unawaited(_openNearbyStationsSheet(context));
       case ShakeAction.currentLocation:
         final context = rootNavigatorKey.currentContext;
         if (context != null) _useCurrentLocation(context);
@@ -118,6 +129,173 @@ class ShakeActions {
       return;
     }
     run();
+  }
+
+  /// Abre la hoja de estaciones cercanas. La bandera se mantiene activa también
+  /// mientras se espera la ubicación, de modo que una segunda sacudida no pueda
+  /// apilar otra hoja encima.
+  static Future<void> _openNearbyStationsSheet(BuildContext context) async {
+    if (_isSheetOpen) return;
+    _isSheetOpen = true;
+    try {
+      final loaded = await _loadNearbyStationsForSheet();
+      if (!context.mounted) return;
+
+      if (loaded.error != null) {
+        ScaffoldMessenger.maybeOf(
+          context,
+        )?.showSnackBar(SnackBar(content: Text(loaded.error!)));
+        return;
+      }
+
+      await showModalBottomSheet<void>(
+        context: context,
+        isScrollControlled: true,
+        useSafeArea: true,
+        showDragHandle: true,
+        enableDrag: true,
+        isDismissible: true,
+        barrierColor: Colors.black54,
+        backgroundColor: Colors.transparent,
+        clipBehavior: Clip.antiAlias,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
+        ),
+        builder: (sheetContext) {
+          return DraggableScrollableSheet(
+            initialChildSize: 0.45,
+            minChildSize: 0.25,
+            maxChildSize: 0.75,
+            expand: false,
+            builder: (context, scrollController) {
+              return ValueListenableBuilder<ThemeMode>(
+                valueListenable: PreferencesService.isTrueDarkMode,
+                builder: (context, value, child) {
+                  final isDark =
+                      Theme.of(context).brightness == Brightness.dark;
+                  return Container(
+                    decoration: BoxDecoration(
+                      color: isDark ? null : AppTheme.backgroundColorLM,
+                      gradient: isDark ? AppTheme.backgroundColorDM : null,
+                    ),
+                    child: NearbyStationsScreenLayout(
+                      nearbyStationsView: loaded.stations.isEmpty
+                          ? const Center(
+                              key: ValueKey('nearby_stations_empty'),
+                              child: Text('No hay estaciones a menos de 1 km.'),
+                            )
+                          : NearbyStationsList(
+                              stations: loaded.stations,
+                              scrollController: scrollController,
+                              onTap: (item) async {
+                                Navigator.of(sheetContext).pop();
+                                await _sendNearbyStationMessage(item.station);
+                              },
+                            ),
+                    ),
+                  );
+                },
+              );
+            },
+          );
+        },
+      );
+    } finally {
+      _isSheetOpen = false;
+    }
+  }
+
+  static Future<({List<NearbyStation> stations, String? error})>
+  _loadNearbyStationsForSheet() async {
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      return (
+        stations: const <NearbyStation>[],
+        error: 'El servicio de ubicacion esta desactivado',
+      );
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      return (
+        stations: const <NearbyStation>[],
+        error: 'No se pudo acceder a tu ubicación',
+      );
+    }
+
+    Position? position;
+    try {
+      position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+    } catch (_) {
+      position = null;
+    }
+    if (position == null) {
+      return (
+        stations: const <NearbyStation>[],
+        error: 'No se pudo obtener tu ubicacion actual',
+      );
+    }
+
+    final allowed = PreferencesService.nearbyStationSystems.value;
+    if (allowed.isEmpty) {
+      return (
+        stations: const <NearbyStation>[],
+        error:
+            'Elige transportes en "Detectar estación cercana" para ver estaciones.',
+      );
+    }
+
+    final stations = await StationsRepository.nearbyStationsWithin(
+      latitude: position.latitude,
+      longitude: position.longitude,
+      maxMeters: 1000,
+      limit: 20,
+      allowedSystems: allowed,
+    );
+    return (stations: stations, error: null as String?);
+  }
+
+  static Future<void> _sendNearbyStationMessage(StationPoint station) async {
+    final message = buildStationMessage(
+      messageBody: PreferencesService.messageBody.value,
+      stationName: station.name,
+      showTransportName: PreferencesService.willBeShowedTransportName.value,
+      transportName: station.system,
+      lineName: station.line,
+    );
+
+    final result = await SendMessageHelper.sendMessage(message);
+    if (result == SendMessageResult.success) {
+      final line = station.line?.trim() ?? '';
+      await PreferencesService.saveToHistoryItems(
+        HistoryItems(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          stationName: station.name,
+          transportAndLineName: line.isEmpty
+              ? 'Transporte: ${station.system}'
+              : 'Transporte: ${station.system} - $line',
+          transportName: station.system,
+          lineName: line,
+          category: transportCategory(station.system),
+          messageTime: DateTime.now(),
+        ),
+      );
+      return;
+    }
+
+    final context = rootNavigatorKey.currentContext;
+    if (context != null && context.mounted) {
+      await SendMessageHelper.showSendMessageError(context, result);
+    }
   }
 
   static void _useCurrentLocation(BuildContext context) {
