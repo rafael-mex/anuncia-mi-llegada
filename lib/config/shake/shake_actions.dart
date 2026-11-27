@@ -8,15 +8,14 @@ import 'package:anuncia_mi_llegada/config/router/app_router.dart';
 import 'package:anuncia_mi_llegada/config/shake/shake_action.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/data/models/nearby_station.dart';
-import 'package:anuncia_mi_llegada/data/models/station_point.dart';
 import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/nearby_stations_screen_layout.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/nearby_station_actions.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/sos_message_helper.dart';
-import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:share_plus/share_plus.dart';
@@ -187,9 +186,38 @@ class ShakeActions {
                           : NearbyStationsList(
                               stations: loaded.stations,
                               scrollController: scrollController,
-                              onTap: (item) async {
+                              onSend: (item) async {
                                 Navigator.of(sheetContext).pop();
-                                await _sendNearbyStationMessage(item.station);
+                                final result =
+                                    await NearbyStationActions.sendMessage(
+                                      item.station,
+                                    );
+                                if (result == SendMessageResult.success) return;
+                                final rootContext =
+                                    rootNavigatorKey.currentContext;
+                                if (rootContext != null &&
+                                    rootContext.mounted) {
+                                  await SendMessageHelper.showSendMessageError(
+                                    rootContext,
+                                    result,
+                                  );
+                                }
+                              },
+                              onDirections: (item) async {
+                                Navigator.of(sheetContext).pop();
+                                final opened =
+                                    await NearbyStationActions.openInMaps(
+                                      item.station,
+                                    );
+                                if (opened) return;
+                                final rootContext =
+                                    rootNavigatorKey.currentContext;
+                                if (rootContext != null &&
+                                    rootContext.mounted) {
+                                  NearbyStationActions.showMapsError(
+                                    rootContext,
+                                  );
+                                }
                               },
                             ),
                     ),
@@ -262,40 +290,6 @@ class ShakeActions {
       allowedSystems: allowed,
     );
     return (stations: stations, error: null as String?);
-  }
-
-  static Future<void> _sendNearbyStationMessage(StationPoint station) async {
-    final message = buildStationMessage(
-      messageBody: PreferencesService.messageBody.value,
-      stationName: station.name,
-      showTransportName: PreferencesService.willBeShowedTransportName.value,
-      transportName: station.system,
-      lineName: station.line,
-    );
-
-    final result = await SendMessageHelper.sendMessage(message);
-    if (result == SendMessageResult.success) {
-      final line = station.line?.trim() ?? '';
-      await PreferencesService.saveToHistoryItems(
-        HistoryItems(
-          id: DateTime.now().millisecondsSinceEpoch.toString(),
-          stationName: station.name,
-          transportAndLineName: line.isEmpty
-              ? 'Transporte: ${station.system}'
-              : 'Transporte: ${station.system} - $line',
-          transportName: station.system,
-          lineName: line,
-          category: transportCategory(station.system),
-          messageTime: DateTime.now(),
-        ),
-      );
-      return;
-    }
-
-    final context = rootNavigatorKey.currentContext;
-    if (context != null && context.mounted) {
-      await SendMessageHelper.showSendMessageError(context, result);
-    }
   }
 
   static void _useCurrentLocation(BuildContext context) {

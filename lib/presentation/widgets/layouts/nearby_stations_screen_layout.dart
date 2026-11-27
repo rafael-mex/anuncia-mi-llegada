@@ -1,8 +1,5 @@
 import 'package:anuncia_mi_llegada/config/connectivity/connectivity_service.dart';
-import 'package:anuncia_mi_llegada/config/menu/settings_items.dart';
 import 'package:anuncia_mi_llegada/data/models/nearby_station.dart';
-import 'package:anuncia_mi_llegada/presentation/widgets/icons/gear_icon.dart';
-import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/keyboard_return_button.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/wifi_off_button.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:flutter/material.dart';
@@ -26,37 +23,22 @@ class NearbyStationsScreenLayout extends StatelessWidget {
           Stack(
             children: [
               Padding(
-                padding: const EdgeInsets.only(top: 20.0),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const GearIcon(),
-                    const SizedBox(width: 20),
-                    AppIcon(isTruetoggle: false),
-                  ],
-                ),
-              ),
-              const Align(
-                alignment: Alignment.centerLeft,
-                child: Padding(
-                  padding: EdgeInsets.only(left: 28, top: 36),
-                  child: KeyboardReturnButton(),
-                ),
-              ),
-              ValueListenableBuilder<bool>(
-                valueListenable: ConnectivityService.isOnline,
-                builder: (context, isOnline, _) {
-                  if (isOnline) return const SizedBox.shrink();
-                  return const Align(
-                    alignment: Alignment.centerRight,
-                    child: Padding(
-                      padding: EdgeInsets.only(right: 38, top: 45),
-                      child: WifiOffButton(
-                        textContent: "Revisa el estado de tu conexión.",
+                padding: const EdgeInsets.only(bottom: 15.0),
+                child: ValueListenableBuilder<bool>(
+                  valueListenable: ConnectivityService.isOnline,
+                  builder: (context, isOnline, _) {
+                    if (isOnline) return const SizedBox.shrink();
+                    return const Align(
+                      alignment: Alignment.centerRight,
+                      child: Padding(
+                        padding: EdgeInsets.only(right: 38, top: 45),
+                        child: WifiOffButton(
+                          textContent: "Revisa el estado de tu conexión.",
+                        ),
                       ),
-                    ),
-                  );
-                },
+                    );
+                  },
+                ),
               ),
             ],
           ),
@@ -81,13 +63,15 @@ class NearbyStationsScreenLayout extends StatelessWidget {
 class NearbyStationsList extends StatelessWidget {
   const NearbyStationsList({
     required this.stations,
-    required this.onTap,
+    required this.onSend,
+    required this.onDirections,
     this.scrollController,
     super.key,
   });
 
   final List<NearbyStation> stations;
-  final ValueChanged<NearbyStation> onTap;
+  final ValueChanged<NearbyStation> onSend;
+  final ValueChanged<NearbyStation> onDirections;
   final ScrollController? scrollController;
 
   static String formatDistance(double meters) => '${meters.round()} m';
@@ -115,8 +99,23 @@ class NearbyStationsList extends StatelessWidget {
           key: ValueKey('nearby_station_$index'),
           title: Text(item.station.name),
           subtitle: Text(subtitleOf(item)),
-          trailing: const Icon(Icons.directions_outlined),
-          onTap: () => onTap(item),
+          trailing: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              IconButton(
+                key: ValueKey('nearby_station_send_$index'),
+                icon: const Icon(Icons.send_outlined),
+                tooltip: 'Enviar mensaje',
+                onPressed: () => onSend(item),
+              ),
+              IconButton(
+                key: ValueKey('nearby_station_directions_$index'),
+                icon: const Icon(Icons.directions_outlined),
+                tooltip: 'Abrir en Google Maps',
+                onPressed: () => onDirections(item),
+              ),
+            ],
+          ),
         );
       },
     );

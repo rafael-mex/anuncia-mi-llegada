@@ -10,39 +10,90 @@ void main() {
     expect(NearbyStationsList.formatDistance(1500), '1500 m');
   });
 
-  testWidgets('muestra distancia, transporte y línea y permite elegir', (
+  testWidgets(
+    'muestra distancia, transporte, línea y dos botones por estación',
+    (tester) async {
+      final station = NearbyStation(
+        station: const StationPoint(
+          name: 'Pantitlán',
+          system: 'Metro',
+          line: 'Línea 1',
+          latitude: 19.4,
+          longitude: -99.0,
+        ),
+        distanceMeters: 85,
+      );
+      NearbyStation? sent;
+      NearbyStation? directed;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: NearbyStationsList(
+              stations: [station],
+              onSend: (item) => sent = item,
+              onDirections: (item) => directed = item,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Pantitlán'), findsOneWidget);
+      expect(find.text('85 m · Metro - Línea 1'), findsOneWidget);
+
+      final send = find.byKey(const ValueKey('nearby_station_send_0'));
+      final directions = find.byKey(
+        const ValueKey('nearby_station_directions_0'),
+      );
+      expect(send, findsOneWidget);
+      expect(directions, findsOneWidget);
+      expect(
+        tester.getCenter(send).dx,
+        lessThan(tester.getCenter(directions).dx),
+      );
+
+      await tester.tap(send);
+      await tester.pumpAndSettle();
+      expect(sent, same(station));
+      expect(directed, isNull);
+
+      await tester.tap(directions);
+      await tester.pumpAndSettle();
+      expect(directed, same(station));
+    },
+  );
+
+  testWidgets('tocar el nombre de la estación no ejecuta ninguna acción', (
     tester,
   ) async {
-    final station = NearbyStation(
-      station: const StationPoint(
-        name: 'Pantitlán',
-        system: 'Metro',
-        line: 'Línea 1',
-        latitude: 19.4,
-        longitude: -99.0,
-      ),
-      distanceMeters: 85,
-    );
-    NearbyStation? selected;
+    var calls = 0;
 
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
           body: NearbyStationsList(
-            stations: [station],
-            onTap: (item) => selected = item,
+            stations: [
+              NearbyStation(
+                station: const StationPoint(
+                  name: 'Pantitlán',
+                  system: 'Metro',
+                  latitude: 19.4,
+                  longitude: -99.0,
+                ),
+                distanceMeters: 85,
+              ),
+            ],
+            onSend: (_) => calls++,
+            onDirections: (_) => calls++,
           ),
         ),
       ),
     );
 
-    expect(find.text('Pantitlán'), findsOneWidget);
-    expect(find.text('85 m · Metro - Línea 1'), findsOneWidget);
-
-    await tester.tap(find.byKey(const ValueKey('nearby_station_0')));
+    await tester.tap(find.text('Pantitlán'));
     await tester.pumpAndSettle();
 
-    expect(selected, same(station));
+    expect(calls, 0);
   });
 
   testWidgets('usa el ScrollController que recibe', (tester) async {
@@ -54,7 +105,8 @@ void main() {
         home: Scaffold(
           body: NearbyStationsList(
             stations: const [],
-            onTap: (_) {},
+            onSend: (_) {},
+            onDirections: (_) {},
             scrollController: controller,
           ),
         ),

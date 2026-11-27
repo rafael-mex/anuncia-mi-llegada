@@ -4,13 +4,13 @@ import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/nearby_stations_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/custom_button.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
-import 'package:anuncia_mi_llegada/utils/sos_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/nearby_station_actions.dart';
+import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:geolocator/geolocator.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 /// Muestra las estaciones más cercanas al usuario, de menor a mayor distancia.
-/// Al tocar una se abre Google Maps con las instrucciones para llegar.
+/// Cada estación tiene un botón para enviar el mensaje y otro para abrir Maps.
 class NearbyStationsScreen extends StatefulWidget {
   static const name = 'nearby_stations_screen';
 
@@ -103,18 +103,16 @@ class _NearbyStationsScreenState extends State<NearbyStationsScreen> {
     });
   }
 
+  Future<void> _sendMessage(NearbyStation item) async {
+    final result = await NearbyStationActions.sendMessage(item.station);
+    if (result == SendMessageResult.success || !mounted) return;
+    await SendMessageHelper.showSendMessageError(context, result);
+  }
+
   Future<void> _openMaps(NearbyStation item) async {
-    final uri = Uri.parse(
-      googleMapsDirectionsLink(
-        latitude: item.station.latitude,
-        longitude: item.station.longitude,
-      ),
-    );
-    final opened = await launchUrl(uri, mode: LaunchMode.externalApplication);
+    final opened = await NearbyStationActions.openInMaps(item.station);
     if (!opened && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('No se pudo abrir Google Maps.')),
-      );
+      NearbyStationActions.showMapsError(context);
     }
   }
 
@@ -175,6 +173,10 @@ class _NearbyStationsScreenState extends State<NearbyStationsScreen> {
       );
     }
 
-    return NearbyStationsList(stations: _stations, onTap: _openMaps);
+    return NearbyStationsList(
+      stations: _stations,
+      onSend: _sendMessage,
+      onDirections: _openMaps,
+    );
   }
 }
