@@ -1,10 +1,12 @@
+import 'dart:io';
+
 import 'package:anuncia_mi_llegada/config/router/app_router.dart';
+import 'package:anuncia_mi_llegada/data/repositories/movilidad_db_repository.dart';
 import 'package:anuncia_mi_llegada/main.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/settings_button.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:light_dark_theme_toggle/light_dark_theme_toggle.dart';
 
 void main() {
   Future<void> advance(
@@ -15,11 +17,20 @@ void main() {
     await tester.pump(duration);
   }
 
+  /// Las animaciones de 500 ms (AnimatedContainer, TweenAnimationBuilder,
+  /// AnimatedSwitcher) necesitan unos frames extra en el entorno de pruebas.
+  Future<void> settle(WidgetTester tester) async {
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 2));
+    await tester.pump();
+  }
+
   BoxDecoration? backgroundOf(WidgetTester tester) {
-    final containers = tester.widgetList<Container>(
+    // El fondo se anima con AnimatedContainer, no con un Container plano.
+    final containers = tester.widgetList<AnimatedContainer>(
       find.byWidgetPredicate(
         (w) =>
-            w is Container &&
+            w is AnimatedContainer &&
             w.decoration is BoxDecoration &&
             ((w.decoration as BoxDecoration).color ==
                     AppTheme.backgroundColorLM ||
@@ -32,17 +43,8 @@ void main() {
         : containers.first.decoration as BoxDecoration?;
   }
 
-  String? gearAsset(WidgetTester tester) {
-    final images = tester.widgetList<Image>(
-      find.byWidgetPredicate(
-        (w) =>
-            w is Image &&
-            w.image is AssetImage &&
-            (w.image as AssetImage).assetName.contains('gear'),
-      ),
-    );
-    return images.isEmpty ? null : (images.first.image as AssetImage).assetName;
-  }
+  bool hasGearAsset(WidgetTester tester, String asset) =>
+      tester.widgetList(find.byKey(ValueKey<String>(asset))).isNotEmpty;
 
   void resetGlobalState(WidgetTester tester) {
     addTearDown(() {
@@ -65,7 +67,24 @@ void main() {
     await advance(tester, const Duration(seconds: 1));
   }
 
-  testWidgets('Ruta real: botón de configuración -> toggle -> visuales', (
+  late Directory tempDir;
+
+  setUp(() {
+    // En el entorno de pruebas no existe el plugin de `path_provider`: la base
+    // SQLite se copia a un directorio temporal, igual que hace el test del
+    // repositorio. Sin esto el selector no carga y no hay ListTiles.
+    tempDir = Directory.systemTemp.createTempSync('theme_visual_test');
+    MovilidadDbRepository.instance
+      ..resetForTesting()
+      ..directoryProvider = () async => tempDir;
+  });
+
+  tearDown(() {
+    MovilidadDbRepository.instance.resetForTesting();
+    if (tempDir.existsSync()) tempDir.deleteSync(recursive: true);
+  });
+
+  testWidgets('Ruta real: configuración refleja el tema claro y oscuro', (
     tester,
   ) async {
     isTrueDarkMode.value = ThemeMode.light;
@@ -79,69 +98,121 @@ void main() {
     await tester.tap(find.byType(SettingsButton));
     await advance(tester, const Duration(seconds: 1));
 
-    expect(find.text('TEMA'), findsOneWidget);
-
-    expect(gearAsset(tester), 'assets/icons/config_icons/gear_white.png');
+    // La sección vigente es APLICACIÓN y su encabezado usa el naranja del Metro
+    // en ambos temas; el subtítulo sí toma el color del tema.
+    expect(find.text('APLICACIÓN'), findsOneWidget);
     expect(
-      tester.widget<Text>(find.text('TEMA')).style?.color,
-      Colors.black,
+      hasGearAsset(tester, 'assets/icons/config_icons/gear_white.png'),
+      isTrue,
     );
+    expect(
+      tester.widget<Text>(find.text('APLICACIÓN')).style?.color,
+      AppTheme.metroStyle.color,
+    );
+    const lightSubtitleColor = Color.fromRGBO(91, 79, 79, 100);
     expect(
       tester
-          .widget<Text>(find.text('Elige la apariencia de la aplicación.'))
+          .widget<Text>(
+            find.text(
+              'Modifica el aspecto y algunas de \nlas funciones de la app.',
+            ),
+          )
           .style
           ?.color,
-      const Color.fromRGBO(91, 79, 79, 100),
+      lightSubtitleColor,
     );
 
-    await tester.tap(find.byType(LightDarkThemeToggle));
+    // Al desplegar APLICACIÓN se muestran las opciones de apariencia actuales.
+    await tester.tap(
+      find.ancestor(
+        of: find.text('APLICACIÓN'),
+        matching: find.byType(InkWell),
+      ),
+    );
     await advance(tester);
+    expect(find.text('Apariencia'), findsOneWidget);
+    expect(find.text('Claro'), findsOneWidget);
+    expect(find.text('Oscuro'), findsOneWidget);
+    expect(find.text('Sistema'), findsOneWidget);
 
-    expect(gearAsset(tester), 'assets/icons/config_icons/gear_dark.png');
+    isTrueDarkMode.value = ThemeMode.dark;
+    await settle(tester);
+
+    expect(
+      hasGearAsset(tester, 'assets/icons/config_icons/gear_dark.png'),
+      isTrue,
+    );
     expect(backgroundOf(tester)?.gradient, AppTheme.backgroundColorDM);
     expect(backgroundOf(tester)?.color, isNull);
     expect(
-      tester.widget<Text>(find.text('TEMA')).style?.color,
-      const Color.fromRGBO(204, 204, 204, 100),
+      tester.widget<Text>(find.text('APLICACIÓN')).style?.color,
+      AppTheme.metroStyle.color,
     );
+    const darkSubtitleColor = Color.fromRGBO(151, 145, 145, 100);
     expect(
       tester
-          .widget<Text>(find.text('Elige la apariencia de la aplicación.'))
+          .widget<Text>(
+            find.text(
+              'Modifica el aspecto y algunas de \nlas funciones de la app.',
+            ),
+          )
           .style
           ?.color,
-      const Color.fromRGBO(151, 145, 145, 100),
+      darkSubtitleColor,
     );
   });
 
-  testWidgets('ReturnButton alterna color claro <-> color oscuro', (
-    tester,
-  ) async {
+  testWidgets('ReturnButton aparece al elegir transporte y alterna color con '
+      'el tema', (tester) async {
     const lightColor = Color.fromRGBO(255, 186, 130, 1);
     const darkColor = Color.fromRGBO(73, 46, 25, 0.925);
 
-    bool hasMaterialColor(Color color) => tester
-        .widgetList<Material>(
-          find.byWidgetPredicate((w) => w is Material && w.color == color),
+    // El color del CustomButton se interpola con TweenAnimationBuilder: se
+    // comprueba el valor destino del Tween, que no depende del frame exacto en
+    // que se encuentre la animación durante la prueba.
+    Color? returnButtonColor() => tester
+        .widgetList<TweenAnimationBuilder<Color?>>(
+          find.ancestor(
+            of: find.text('Retroceder'),
+            matching: find.byType(TweenAnimationBuilder<Color?>),
+          ),
         )
-        .isNotEmpty;
+        .first
+        .tween
+        .end;
+
+    double returnButtonOpacity() => tester
+        .widgetList<AnimatedOpacity>(
+          find.ancestor(
+            of: find.text('Retroceder'),
+            matching: find.byType(AnimatedOpacity),
+          ),
+        )
+        .first
+        .opacity;
 
     isTrueDarkMode.value = ThemeMode.light;
     resetGlobalState(tester);
 
     await reachTransportsScreen(tester);
 
+    // En el paso de transportes el botón está invisible; al elegir una opción
+    // pasa al paso de líneas y se vuelve visible.
+    expect(returnButtonOpacity(), 0.0);
+
     await tester.tap(find.byType(ListTile).first);
     await advance(tester, const Duration(seconds: 1));
 
-    expect(hasMaterialColor(lightColor), isTrue);
+    expect(returnButtonOpacity(), 1.0);
+    expect(returnButtonColor(), lightColor);
 
     isTrueDarkMode.value = ThemeMode.dark;
     await advance(tester);
-    expect(hasMaterialColor(darkColor), isTrue);
+    expect(returnButtonColor(), darkColor);
 
     isTrueDarkMode.value = ThemeMode.light;
     await advance(tester);
-    expect(hasMaterialColor(lightColor), isTrue);
+    expect(returnButtonColor(), lightColor);
   });
 
   testWidgets('SettingsButton alterna ícono y fondo transparente', (
