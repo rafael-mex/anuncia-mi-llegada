@@ -1,3 +1,4 @@
+import 'package:anuncia_mi_llegada/config/shake/shake_action.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/data/models/nearby_station_transport.dart';
 import 'package:flutter/material.dart';
@@ -35,6 +36,7 @@ class PreferencesService {
   static const bool defaultWillBeShowedInstitutionsName = true;
   static const String defaultWhatMessagingAppYouWillUse = messagingAppSms;
   static const bool defShowTheDynamicIcon = false;
+  static const String defaultShakeAction = 'none'; // ShakeAction.none.key
 
   //------- ValueNotifiers: -------
   static final isTrueDarkMode = ValueNotifier<ThemeMode>(defaultThemeMode);
@@ -71,6 +73,9 @@ class PreferencesService {
   static final historyList = ValueNotifier<List<HistoryItems>>([]);
 
   static final showDynamicIcon = ValueNotifier<bool>(defShowTheDynamicIcon);
+
+  /// Acción elegida para el gesto de sacudida; `none` lo deja desactivado.
+  static final shakeAction = ValueNotifier<String>(defaultShakeAction);
 
   //--------------------------------
 
@@ -113,7 +118,8 @@ static String _themeModeToString(ThemeMode mode) {
 
       whatMessagingAppYouWillUse.value != defaultWhatMessagingAppYouWillUse ||
 
-      showDynamicIcon.value != defShowTheDynamicIcon;
+      showDynamicIcon.value != defShowTheDynamicIcon ||
+      shakeAction.value != defaultShakeAction;
 
   ///Normaliza un valor de app de mensajería guardado o seleccionado.
   ///Aplica la traducción de valores antiguos y, si el resultado no está
@@ -197,6 +203,12 @@ static String _themeModeToString(ThemeMode mode) {
     showDynamicIcon.value =
         _preferences.getBool('showDynamicIcon') ?? defShowTheDynamicIcon;
 
+    final storedShakeAction = _preferences.getString('shake_action');
+    shakeAction.value = ShakeAction.fromKey(storedShakeAction).key;
+    if (storedShakeAction != shakeAction.value) {
+      await _preferences.setString('shake_action', shakeAction.value);
+    }
+
     isTrueDarkMode.addListener(() {
       _preferences.setString('theme_mode', _themeModeToString(isTrueDarkMode.value));
     });
@@ -274,6 +286,12 @@ static String _themeModeToString(ThemeMode mode) {
     await _preferences.setBool('showDynamicIcon', value);
   }
 
+  static Future<void> setShakeAction(String value) async {
+    final resolved = ShakeAction.fromKey(value).key;
+    shakeAction.value = resolved;
+    await _preferences.setString('shake_action', resolved);
+  }
+
   //Guardar los nuevos mensajes al RecordItems
   static Future<void> saveToHistoryItems(HistoryItems newItem) async {
     final updateList = [newItem, ...historyList.value];
@@ -319,6 +337,7 @@ static String _themeModeToString(ThemeMode mode) {
     nearbyStationSystems.value = {...defaultNearbyStationSystems};
 
     showDynamicIcon.value = defShowTheDynamicIcon;
+    shakeAction.value = defaultShakeAction;
 
     await _preferences.setString(
       'theme_mode',
@@ -349,5 +368,6 @@ static String _themeModeToString(ThemeMode mode) {
 
     await _preferences.setBool(
       'showDynamicIcon', defShowTheDynamicIcon);
+    await _preferences.setString('shake_action', defaultShakeAction);
   }
 }

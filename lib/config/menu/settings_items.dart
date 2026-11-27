@@ -1,5 +1,6 @@
 import 'package:anuncia_mi_llegada/config/connectivity/connectivity_service.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
+import 'package:anuncia_mi_llegada/config/shake/shake_action.dart';
 import 'package:anuncia_mi_llegada/presentation/screens/settings/nearby_transports_screen.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
@@ -137,6 +138,7 @@ final appSettingsItems = <MenuItem>[
                         context.pushNamed(NearbyTransportsScreen.name),
                   ),
                 ),
+                _ShakeActionSelector(style: dynamicStyle),
                 //--------------------------------
               ],
             );
@@ -616,6 +618,70 @@ class _MessageBodyFieldState extends State<_MessageBodyField> {
           ),
         ],
       ),
+    );
+  }
+}
+//------------------------------
+
+//---- Selector de la acción que se ejecuta al sacudir el celular ----
+class _ShakeActionSelector extends StatelessWidget {
+  const _ShakeActionSelector({required this.style});
+
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    return ValueListenableBuilder<String>(
+      valueListenable: PreferencesService.shakeAction,
+      builder: (context, value, _) {
+        final selected = ShakeAction.fromKey(value);
+        return ListTile(
+          contentPadding: EdgeInsets.zero,
+          title: Text('Al sacudir el celular', style: style),
+          trailing: AdaptivePopupMenuButton.widget<String>(
+            items: [
+              for (final action in ShakeAction.values)
+                AdaptivePopupMenuItem<String>(
+                  label: action.label,
+                  icon: action.icon,
+                  selected: action == selected,
+                  value: action.key,
+                ),
+            ],
+            onSelected: (_, item) {
+              final key = item.value;
+              if (key != null) {
+                PreferencesService.setShakeAction(key);
+              }
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Flexible(
+                    child: Text(
+                      selected.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: style.copyWith(
+                        color: AppTheme.metroStyle.color,
+                        fontSize: 11,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.keyboard_arrow_down_rounded,
+                    size: 18,
+                    color: AppTheme.metroStyle.color,
+                  ),
+                ],
+              ),
+            ),
+          ),
+        );
+      },
     );
   }
 }
