@@ -1,6 +1,7 @@
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/data/models/station_point.dart';
+import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/sos_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
@@ -60,8 +61,11 @@ class NearbyStationActions {
   }
 
   static void showMapsError(BuildContext context) {
-    ScaffoldMessenger.maybeOf(context)?.showSnackBar(
-      const SnackBar(content: Text('No se pudo abrir Google Maps.')),
+    showPlatformMessage(
+      context: context,
+      title: 'No se pudo abrir Google Maps',
+      message:
+          'Revisa que tengas una app de mapas instalada o vuelve a intentarlo.',
     );
   }
 }

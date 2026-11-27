@@ -3,6 +3,7 @@ import 'package:anuncia_mi_llegada/data/models/nearby_station_transport.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/nearby_transports_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/custom_button.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/material.dart';
 
@@ -56,13 +57,12 @@ class _TransportsList extends StatelessWidget {
     if (!isConditionalNearbyTransport(name) &&
         removedConditionals.isNotEmpty &&
         context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(
+      showPlatformMessage(
+        context: context,
+        title: 'Transporte desactivado',
+        message:
             'Se desactivó ${removedConditionals.join(', ')} porque seleccionaste '
             'más de $maxRegularWithConditional transportes.',
-          ),
-        ),
       );
     }
   }

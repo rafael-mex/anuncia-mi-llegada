@@ -7,6 +7,7 @@ import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/screens/selectors/custom_location/map_screen.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/dialogs/gps_loading_dialog.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
@@ -63,7 +64,10 @@ final appCustomLocationItems = <MenuItem>[
     title: Column(
       children: [
         const SizedBox(height: 40),
-        Text("UBICACIÓN \nMANUAL", style: AppTheme.metroStyle.copyWith(fontSize: 21)),
+        Text(
+          "UBICACIÓN \nMANUAL",
+          style: AppTheme.metroStyle.copyWith(fontSize: 21),
+        ),
       ],
     ),
     icon: SvgPicture.asset(
@@ -81,7 +85,10 @@ final appCustomLocationItems = <MenuItem>[
     networkRequirement: NetworkRequirement.online,
   ),
   MenuItem(
-    title: Text("USAR UBICACIÓN ACTUAL", style: AppTheme.metroStyle.copyWith(fontSize: 21)),
+    title: Text(
+      "USAR UBICACIÓN ACTUAL",
+      style: AppTheme.metroStyle.copyWith(fontSize: 21),
+    ),
     icon: SvgPicture.asset(
       'assets/icons/custom_location_icons/ubicacion_actual.svg',
     ),
@@ -183,7 +190,8 @@ Future<String?> _reverseGeocodeWithRetry(double lat, double lng) async {
 /// [location] es `null` cuando no se pudo obtener una dirección: en ese caso
 /// nunca se usan las coordenadas crudas. [transport] solo viene cuando la
 /// ubicación coincide con una estación detectada.
-Future<(String? location, String type, String? transport)> _resolveLocationText({
+Future<(String? location, String type, String? transport)>
+_resolveLocationText({
   required double lat,
   required double lng,
   required String defaultType,
@@ -214,17 +222,21 @@ Future<(String? location, String type, String? transport)> _resolveLocationText(
 }
 
 void _showAddressError(
-  ScaffoldMessengerState messenger, {
+  BuildContext context, {
   String message = _addressErrorMessage,
 }) {
-  messenger.showSnackBar(SnackBar(content: Text(message)));
+  if (!context.mounted) return;
+  showPlatformMessage(
+    context: context,
+    title: 'No se pudo obtener la dirección',
+    message: message,
+  );
 }
 
 Future<void> _openMapAndSend(BuildContext context) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final selectedPoint = await Navigator.of(context).push<LatLng>(
-    MaterialPageRoute(builder: (_) => const MapScreen()),
-  );
+  final selectedPoint = await Navigator.of(
+    context,
+  ).push<LatLng>(MaterialPageRoute(builder: (_) => const MapScreen()));
   if (selectedPoint == null) return;
 
   final (location, type, transport) = await _resolveLocationText(
@@ -234,7 +246,7 @@ Future<void> _openMapAndSend(BuildContext context) async {
   );
 
   if (location == null) {
-    _showAddressError(messenger);
+    if (context.mounted) _showAddressError(context);
     return;
   }
   if (!context.mounted) return;
@@ -243,7 +255,6 @@ Future<void> _openMapAndSend(BuildContext context) async {
 }
 
 Future<void> getCurrentLocationAndSend(BuildContext context) async {
-  final messenger = ScaffoldMessenger.of(context);
   final cancelled = ValueNotifier<bool>(false);
   var dialogVisible = false;
 
@@ -259,9 +270,13 @@ Future<void> getCurrentLocationAndSend(BuildContext context) async {
   try {
     final isServiceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!isServiceEnabled) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('El servicio de ubicacion esta desactivado')),
-      );
+      if (context.mounted) {
+        await showPlatformMessage(
+          context: context,
+          title: 'Ubicación desactivada',
+          message: 'El servicio de ubicación está desactivado.',
+        );
+      }
       return;
     }
 
@@ -296,9 +311,14 @@ Future<void> getCurrentLocationAndSend(BuildContext context) async {
 
     if (position == null) {
       closeDialog();
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se pudo obtener tu ubicacion actual')),
-      );
+      if (context.mounted) {
+        await showPlatformMessage(
+          context: context,
+          title: 'No se pudo obtener tu ubicación',
+          message:
+              'No se pudo obtener tu ubicación actual. Inténtalo de nuevo.',
+        );
+      }
       return;
     }
 
@@ -315,22 +335,29 @@ Future<void> getCurrentLocationAndSend(BuildContext context) async {
     closeDialog();
 
     if (location == null) {
-      _showAddressError(
-        messenger,
-        message: hasInternet
-            ? _addressErrorMessage
-            : offlineStationErrorMessage(),
-      );
+      if (context.mounted) {
+        _showAddressError(
+          context,
+          message: hasInternet
+              ? _addressErrorMessage
+              : offlineStationErrorMessage(),
+        );
+      }
       return;
     }
     if (!context.mounted) return;
 
     await _sendLocation(context, location, type, transport);
-  } catch (e) {
+  } catch (_) {
     closeDialog();
-    messenger.showSnackBar(
-      const SnackBar(content: Text('Error al obtener la ubicacion')),
-    );
+    if (context.mounted) {
+      await showPlatformMessage(
+        context: context,
+        title: 'Error al obtener la ubicación',
+        message:
+            'Ocurrió un problema al obtener tu ubicación. Inténtalo de nuevo.',
+      );
+    }
   }
 }
 
@@ -397,4 +424,3 @@ class _ManualLocationTextState extends State<ManualLocationText> {
     );
   }
 }
-

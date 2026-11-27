@@ -7,6 +7,7 @@ import 'package:anuncia_mi_llegada/presentation/screens/screens.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/selector_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/selector/selector_widget.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
@@ -154,8 +155,10 @@ class _SelectorScreenState extends State<SelectorScreen> {
     } catch (error) {
       if (!mounted) return;
       setState(() => _isReversing = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('No se pudo invertir la dirección: $error')),
+      showPlatformMessage(
+        context: context,
+        title: 'No se pudo invertir la dirección',
+        message: 'Ocurrió un error: $error. Inténtalo de nuevo.',
       );
     }
   }
@@ -222,8 +225,7 @@ class _SelectorScreenState extends State<SelectorScreen> {
     final mensajeFinal = buildStationMessage(
       messageBody: PreferencesService.messageBody.value,
       stationName: station,
-      showTransportName:
-          PreferencesService.willBeShowedTransportName.value,
+      showTransportName: PreferencesService.willBeShowedTransportName.value,
       transportName: _transport?.name,
       lineName: line.name,
     );

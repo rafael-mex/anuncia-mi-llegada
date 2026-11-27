@@ -73,8 +73,9 @@ final appSettingsItems = <MenuItem>[
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 20.0),
                   child: Center(
-                    child: Text("Modifica el icono que tiene esta sección: ", 
-                    style: dynamicStyle,
+                    child: Text(
+                      "Modifica el icono que tiene esta sección: ",
+                      style: dynamicStyle,
                     ),
                   ),
                 ),
@@ -133,9 +134,11 @@ final appSettingsItems = <MenuItem>[
                           : "${selected.length} transportes seleccionados",
                       style: dynamicStyle.copyWith(fontSize: 11),
                     ),
-                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
-                    onTap: () =>
-                        context.pushNamed(NearbyTransportsScreen.name),
+                    trailing: const Icon(
+                      Icons.arrow_forward_ios_rounded,
+                      size: 16,
+                    ),
+                    onTap: () => context.pushNamed(NearbyTransportsScreen.name),
                   ),
                 ),
                 _ShakeActionSelector(style: dynamicStyle),
@@ -414,12 +417,11 @@ final appSettingsItems = <MenuItem>[
                                 await launchUrl(emailLaunchUri);
                               } else {
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
+                                  showPlatformMessage(
+                                    context: context,
+                                    title: 'No se pudo abrir el correo',
+                                    message:
                                         'No se encontró una aplicación de correo instalada.',
-                                      ),
-                                    ),
                                   );
                                 }
                               }
@@ -463,12 +465,11 @@ final appSettingsItems = <MenuItem>[
                                 );
                               } else {
                                 if (context.mounted) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    const SnackBar(
-                                      content: Text(
-                                        'No se pudo abrir el enlace.',
-                                      ),
-                                    ),
+                                  showPlatformMessage(
+                                    context: context,
+                                    title: 'No se pudo abrir el enlace',
+                                    message:
+                                        'Revisa tu conexión e inténtalo de nuevo.',
                                   );
                                 }
                               }
@@ -496,14 +497,14 @@ final appSettingsItems = <MenuItem>[
                 ListTile(
                   contentPadding: EdgeInsets.zero,
                   title: Text(
-                  'Creador de la aplicación: \nMex Lozano Rafael Emilio',
-                  style: dynamicStyle.copyWith(color: Color(0xFFF69346)),
+                    'Creador de la aplicación: \nMex Lozano Rafael Emilio',
+                    style: dynamicStyle.copyWith(color: Color(0xFFF69346)),
                   ),
                   leading: SvgPicture.asset(
                     'assets/icons/config_icons/mi_pfp.svg',
                     width: 40,
-                  ),                
-                )
+                  ),
+                ),
 
                 //------------------------
               ],
@@ -809,10 +810,9 @@ class _AdaptiveSwitchTile extends StatelessWidget {
 
 //Icono de la sección de apariencia y su animación al cambiar entre modos:
 class AppearanceIcon extends StatelessWidget {
-
   final bool toggleOnTap;
 
-  const AppearanceIcon({super.key,  this.toggleOnTap = true});
+  const AppearanceIcon({super.key, this.toggleOnTap = true});
 
   @override
   Widget build(BuildContext context) {
@@ -830,17 +830,16 @@ class AppearanceIcon extends StatelessWidget {
         ValueListenableBuilder<ThemeMode>(
           valueListenable: PreferencesService.isTrueDarkMode,
           builder: (context, themeMode, _) {
-            final isDark = themeMode == ThemeMode.dark ||
+            final isDark =
+                themeMode == ThemeMode.dark ||
                 (themeMode == ThemeMode.system &&
                     Theme.of(context).brightness == Brightness.dark);
             return IgnorePointer(
               ignoring: !toggleOnTap,
-              child: /* Animación del icono:*/
-                  LightDarkThemeToggle(
+              child: /* Animación del icono:*/ LightDarkThemeToggle(
                 value: isDark,
-                onChanged: (value) =>
-                    (PreferencesService.isTrueDarkMode.value =
-                        value ? ThemeMode.dark : ThemeMode.light),
+                onChanged: (value) => (PreferencesService.isTrueDarkMode.value =
+                    value ? ThemeMode.dark : ThemeMode.light),
                 themeIconType: ThemeIconType.classic,
                 color: Colors.white,
                 size: 41,
@@ -916,7 +915,6 @@ class _IconOption extends StatelessWidget {
 
 // ------ Ícono de la sección Aplicación ------
 class AppIcon extends StatelessWidget {
-  
   final bool isTruetoggle;
 
   const AppIcon({super.key, required this.isTruetoggle});

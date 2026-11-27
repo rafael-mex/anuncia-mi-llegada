@@ -141,9 +141,11 @@ class ShakeActions {
       if (!context.mounted) return;
 
       if (loaded.error != null) {
-        ScaffoldMessenger.maybeOf(
-          context,
-        )?.showSnackBar(SnackBar(content: Text(loaded.error!)));
+        await showPlatformMessage(
+          context: context,
+          title: 'No se pudieron cargar las estaciones',
+          message: loaded.error!,
+        );
         return;
       }
 
@@ -324,15 +326,15 @@ class ShakeActions {
   }
 
   static Future<void> _sendSos(BuildContext context) async {
-    final messenger = ScaffoldMessenger.of(context);
-
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
-      messenger.showSnackBar(
-        const SnackBar(
-          content: Text('El servicio de ubicacion esta desactivado'),
-        ),
-      );
+      if (context.mounted) {
+        await showPlatformMessage(
+          context: context,
+          title: 'Ubicación desactivada',
+          message: 'El servicio de ubicación está desactivado.',
+        );
+      }
       return;
     }
 
@@ -342,9 +344,14 @@ class ShakeActions {
     }
     if (permission == LocationPermission.denied ||
         permission == LocationPermission.deniedForever) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se pudo acceder a tu ubicación')),
-      );
+      if (context.mounted) {
+        await showPlatformMessage(
+          context: context,
+          title: 'Sin acceso a la ubicación',
+          message:
+              'No se pudo acceder a tu ubicación. Revisa los permisos de la app.',
+        );
+      }
       return;
     }
 
@@ -360,9 +367,14 @@ class ShakeActions {
       position = null;
     }
     if (position == null) {
-      messenger.showSnackBar(
-        const SnackBar(content: Text('No se pudo obtener tu ubicacion actual')),
-      );
+      if (context.mounted) {
+        await showPlatformMessage(
+          context: context,
+          title: 'No se pudo obtener tu ubicación',
+          message:
+              'No se pudo obtener tu ubicación actual. Inténtalo de nuevo.',
+        );
+      }
       return;
     }
 
@@ -408,8 +420,10 @@ class ShakeActions {
       );
     } catch (_) {
       if (context.mounted) {
-        messenger.showSnackBar(
-          const SnackBar(content: Text('No se pudo compartir el mensaje SOS.')),
+        await showPlatformMessage(
+          context: context,
+          title: 'No se pudo compartir el SOS',
+          message: 'No se pudo compartir el mensaje SOS. Inténtalo de nuevo.',
         );
       }
     }
@@ -439,9 +453,7 @@ class ShakeActions {
 
   static void _showMessage(String text) {
     final context = rootNavigatorKey.currentContext;
-    if (context == null) return;
-    ScaffoldMessenger.maybeOf(
-      context,
-    )?.showSnackBar(SnackBar(content: Text(text)));
+    if (context == null || !context.mounted) return;
+    showPlatformMessage(context: context, message: text);
   }
 }

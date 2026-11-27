@@ -15,6 +15,21 @@ class PlatformDialogAction {
   });
 }
 
+/// Muestra un aviso de una sola acción. Úsalo en lugar de un SnackBar para
+/// que el mensaje quede visible hasta que el usuario lo confirme.
+Future<void> showPlatformMessage({
+  required BuildContext context,
+  required String message,
+  String title = 'Aviso',
+}) {
+  return showPlatformDialog(
+    context: context,
+    title: title,
+    content: message,
+    actions: const [PlatformDialogAction(text: 'Aceptar')],
+  );
+}
+
 Future<void> showPlatformDialog({
   required BuildContext context,
   required String title,
