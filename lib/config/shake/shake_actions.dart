@@ -1,0 +1,275 @@
+import 'dart:async';
+
+import 'package:anuncia_mi_llegada/config/connectivity/connectivity_service.dart';
+import 'package:anuncia_mi_llegada/config/mapbox_geocoding.dart';
+import 'package:anuncia_mi_llegada/config/menu/custom_location_items.dart';
+import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
+import 'package:anuncia_mi_llegada/config/router/app_router.dart';
+import 'package:anuncia_mi_llegada/config/shake/shake_action.dart';
+import 'package:anuncia_mi_llegada/data/models/history_items.dart';
+import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
+import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
+import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/sos_message_helper.dart';
+import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
+import 'package:share_plus/share_plus.dart';
+
+/// Acciones que el selector registra para que la sacudida pueda manejarlas.
+class ShakeSelectorHandlers {
+  const ShakeSelectorHandlers({
+    required this.canGoBack,
+    required this.onBack,
+    required this.canReset,
+    required this.onReset,
+    required this.canReverse,
+    required this.onReverse,
+  });
+
+  final bool Function() canGoBack;
+  final VoidCallback onBack;
+  final bool Function() canReset;
+  final VoidCallback onReset;
+  final bool Function() canReverse;
+  final Future<void> Function() onReverse;
+}
+
+/// Despacha la única sacudida que reconoce el paquete `shake_gesture` a la
+/// acción elegida por el usuario en Ajustes.
+class ShakeActions {
+  static const Duration debounce = Duration(seconds: 2);
+
+  /// Inyectable en tests para verificar el debounce sin esperar.
+  static DateTime Function() now = DateTime.now;
+
+  static DateTime? _lastShake;
+  static ShakeSelectorHandlers? _selectorHandlers;
+
+  static void registerSelectorHandlers(ShakeSelectorHandlers handlers) {
+    _selectorHandlers = handlers;
+  }
+
+  static void unregisterSelectorHandlers() {
+    _selectorHandlers = null;
+  }
+
+  @visibleForTesting
+  static void resetForTesting() {
+    _lastShake = null;
+    _selectorHandlers = null;
+  }
+
+  static void onShake() {
+    final current = now();
+    if (_lastShake != null && current.difference(_lastShake!) < debounce) {
+      return;
+    }
+    _lastShake = current;
+
+    final action = ShakeAction.fromKey(PreferencesService.shakeAction.value);
+    if (action == ShakeAction.none) return;
+
+    switch (action) {
+      case ShakeAction.none:
+        return;
+      case ShakeAction.nearbyStations:
+        appRouter.go('/nearby_stations');
+      case ShakeAction.currentLocation:
+        final context = rootNavigatorKey.currentContext;
+        if (context != null) _useCurrentLocation(context);
+      case ShakeAction.sos:
+        final context = rootNavigatorKey.currentContext;
+        if (context != null) unawaited(_sendSos(context));
+      case ShakeAction.selectorBack:
+        _selectorAction(
+          canRun: _selectorHandlers?.canGoBack ?? (() => false),
+          run: () => _selectorHandlers!.onBack(),
+          message: 'Retroceder solo está disponible en el selector.',
+        );
+      case ShakeAction.selectorReset:
+        _selectorAction(
+          canRun: _selectorHandlers?.canReset ?? (() => false),
+          run: () => _selectorHandlers!.onReset(),
+          message: 'Reiniciar solo está disponible en el selector.',
+        );
+      case ShakeAction.selectorReverse:
+        _selectorAction(
+          canRun: _selectorHandlers?.canReverse ?? (() => false),
+          run: () => unawaited(_selectorHandlers!.onReverse()),
+          message:
+              'Voltear la dirección solo está disponible al elegir estación.',
+        );
+      case ShakeAction.toggleTheme:
+        _toggleTheme();
+      case ShakeAction.resendLast:
+        final context = rootNavigatorKey.currentContext;
+        if (context != null) _resendLast(context);
+    }
+  }
+
+  static void _selectorAction({
+    required bool Function() canRun,
+    required VoidCallback run,
+    required String message,
+  }) {
+    if (!canRun()) {
+      _showMessage(message);
+      return;
+    }
+    run();
+  }
+
+  static void _useCurrentLocation(BuildContext context) {
+    if (!ConnectivityService.hasInternet.value &&
+        !PreferencesService.nearbyDetectionEnabled) {
+      _showMessage(offlineStationErrorMessage());
+      return;
+    }
+    unawaited(getCurrentLocationAndSend(context));
+  }
+
+  static void _toggleTheme() {
+    final current = PreferencesService.isTrueDarkMode.value;
+    PreferencesService.isTrueDarkMode.value = current == ThemeMode.dark
+        ? ThemeMode.light
+        : ThemeMode.dark;
+  }
+
+  static void _resendLast(BuildContext context) {
+    final records = PreferencesService.historyList.value;
+    if (records.isEmpty) {
+      _showMessage('Aún no hay mensajes enviados para reenviar.');
+      return;
+    }
+    unawaited(_resend(context, records.first));
+  }
+
+  static Future<void> _resend(BuildContext context, HistoryItems record) async {
+    final result = await resendHistoryMessage(record);
+    if (result == SendMessageResult.success || !context.mounted) return;
+    await SendMessageHelper.showSendMessageError(context, result);
+  }
+
+  static Future<void> _sendSos(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+
+    final serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      messenger.showSnackBar(
+        const SnackBar(
+          content: Text('El servicio de ubicacion esta desactivado'),
+        ),
+      );
+      return;
+    }
+
+    var permission = await Geolocator.checkPermission();
+    if (permission == LocationPermission.denied) {
+      permission = await Geolocator.requestPermission();
+    }
+    if (permission == LocationPermission.denied ||
+        permission == LocationPermission.deniedForever) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se pudo acceder a tu ubicación')),
+      );
+      return;
+    }
+
+    Position? position;
+    try {
+      position = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+    } catch (_) {
+      position = null;
+    }
+    if (position == null) {
+      messenger.showSnackBar(
+        const SnackBar(content: Text('No se pudo obtener tu ubicacion actual')),
+      );
+      return;
+    }
+
+    final allowed = PreferencesService.nearbyStationSystems.value;
+    final station = allowed.isEmpty
+        ? null
+        : await StationsRepository.nearestStationWithin(
+            latitude: position.latitude,
+            longitude: position.longitude,
+            maxMeters: StationsRepository.nearbyStationMaxMeters,
+            allowedSystems: allowed,
+          );
+
+    String? address;
+    if (ConnectivityService.hasInternet.value) {
+      address = await reverseGeocode(position.latitude, position.longitude);
+    }
+
+    final message = buildSosMessage(
+      stationName: station?.name,
+      transportName: station?.system,
+      lineName: station?.line,
+      address: address,
+      latitude: position.latitude,
+      longitude: position.longitude,
+    );
+
+    if (!context.mounted) return;
+    final confirmed = await _confirmSos(context, message);
+    if (!confirmed || !context.mounted) return;
+
+    // El SOS siempre se comparte, aunque el usuario prefiera SMS o WhatsApp.
+    try {
+      await SharePlus.instance.share(ShareParams(text: message));
+      await PreferencesService.saveToHistoryItems(
+        HistoryItems(
+          id: DateTime.now().millisecondsSinceEpoch.toString(),
+          stationName: message,
+          transportAndLineName: 'Mensaje SOS',
+          category: 'SOS',
+          messageTime: DateTime.now(),
+        ),
+      );
+    } catch (_) {
+      if (context.mounted) {
+        messenger.showSnackBar(
+          const SnackBar(content: Text('No se pudo compartir el mensaje SOS.')),
+        );
+      }
+    }
+  }
+
+  static Future<bool> _confirmSos(BuildContext context, String message) async {
+    final completer = Completer<bool>();
+    showPlatformDialog(
+      context: context,
+      title: '¿Enviar mensaje SOS?',
+      content: message,
+      barrierDismissible: false,
+      actions: [
+        PlatformDialogAction(
+          text: 'Cancelar',
+          isCancel: true,
+          onPressed: () => completer.complete(false),
+        ),
+        PlatformDialogAction(
+          text: 'Enviar SOS',
+          onPressed: () => completer.complete(true),
+        ),
+      ],
+    );
+    return completer.future;
+  }
+
+  static void _showMessage(String text) {
+    final context = rootNavigatorKey.currentContext;
+    if (context == null) return;
+    ScaffoldMessenger.maybeOf(
+      context,
+    )?.showSnackBar(SnackBar(content: Text(text)));
+  }
+}

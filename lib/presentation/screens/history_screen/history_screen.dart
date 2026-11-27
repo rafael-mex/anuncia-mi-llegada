@@ -4,8 +4,8 @@ import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/history_screen_layout.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
+import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
-import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 
 class HistoryScreen extends StatefulWidget {
@@ -31,43 +31,19 @@ class _HistoryScreenState extends State<HistoryScreen> {
     'TREN LIGERO',
     'TRENES V.M',
     'TROLEBÚS',
+    'SOS',
     'UBI.PERSONALIZADA',
   ];
 
   Future<void> _resendMessage(HistoryItems record) async {
-    final messageBody = PreferencesService.messageBody.value;
-    final mensajeFinal = record.category == 'LÍNEAS'
-        ? '$messageBody ${record.stationName}'
-        : buildStationMessage(
-            messageBody: messageBody,
-            stationName: record.stationName,
-            showTransportName:
-                PreferencesService.willBeShowedTransportName.value,
-            transportName: record.transportName,
-            lineName: record.lineName,
-          );
-
-    final result = await SendMessageHelper.sendMessage(mensajeFinal);
+    final result = await resendHistoryMessage(record);
 
     if (result == SendMessageResult.whatsappUnavailable ||
         result == SendMessageResult.failed) {
       if (mounted) {
         await SendMessageHelper.showSendMessageError(context, result);
       }
-      return;
     }
-
-    //Al reenviar se registra una nueva entrada con fecha/hora actual.
-    final newHistoryItem = HistoryItems(
-      id: DateTime.now().millisecondsSinceEpoch.toString(),
-      stationName: record.stationName,
-      transportAndLineName: record.transportAndLineName,
-      transportName: record.transportName,
-      lineName: record.lineName,
-      category: record.category,
-      messageTime: DateTime.now(),
-    );
-    await PreferencesService.saveToHistoryItems(newHistoryItem);
   }
 
   Future<bool> _confirmDelete(BuildContext context, HistoryItems item) async {

@@ -1,4 +1,5 @@
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
+import 'package:anuncia_mi_llegada/config/shake/shake_actions.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/data/models/mi_model.dart';
 import 'package:anuncia_mi_llegada/data/repositories/mi_repository.dart';
@@ -60,6 +61,17 @@ class _SelectorScreenState extends State<SelectorScreen> {
     PreferencesService.willBeShowedInstitutionsName.addListener(
       _loadTransports,
     );
+    ShakeActions.registerSelectorHandlers(
+      ShakeSelectorHandlers(
+        canGoBack: () => _step != SelectorStep.transports,
+        onBack: _goBack,
+        canReset: () => true,
+        onReset: _loadTransports,
+        canReverse: () =>
+            _step == SelectorStep.stations && _line != null && !_isReversing,
+        onReverse: _reverseDirection,
+      ),
+    );
   }
 
   void _loadTransports() {
@@ -88,6 +100,7 @@ class _SelectorScreenState extends State<SelectorScreen> {
     PreferencesService.willBeShowedInstitutionsName.removeListener(
       _loadTransports,
     );
+    ShakeActions.unregisterSelectorHandlers();
     super.dispose();
   }
 

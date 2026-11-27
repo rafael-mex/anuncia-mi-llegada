@@ -85,7 +85,7 @@ final appCustomLocationItems = <MenuItem>[
     icon: SvgPicture.asset(
       'assets/icons/custom_location_icons/ubicacion_actual.svg',
     ),
-    onTap: _getCurrentLocationAndSend,
+    onTap: getCurrentLocationAndSend,
     widget: const SizedBox(height: 0),
     networkRequirement: NetworkRequirement.onlineOrNearbyStation,
   ),
@@ -154,7 +154,7 @@ const String _addressErrorMessage =
     'No se pudo obtener la dirección. Revisa tu conexión e inténtalo de nuevo.';
 
 /// Explica por qué no se pudo anunciar la ubicación sin Internet.
-String _offlineStationErrorMessage() {
+String offlineStationErrorMessage() {
   if (PreferencesService.nearbyDetectionEnabled) {
     return 'Sin conexión solo podemos anunciar estaciones cercanas y no estás '
         'cerca de ninguna. Escribe la ubicación manualmente.';
@@ -242,7 +242,7 @@ Future<void> _openMapAndSend(BuildContext context) async {
   await _sendLocation(context, location, type, transport);
 }
 
-Future<void> _getCurrentLocationAndSend(BuildContext context) async {
+Future<void> getCurrentLocationAndSend(BuildContext context) async {
   final messenger = ScaffoldMessenger.of(context);
   final cancelled = ValueNotifier<bool>(false);
   var dialogVisible = false;
@@ -319,7 +319,7 @@ Future<void> _getCurrentLocationAndSend(BuildContext context) async {
         messenger,
         message: hasInternet
             ? _addressErrorMessage
-            : _offlineStationErrorMessage(),
+            : offlineStationErrorMessage(),
       );
       return;
     }
