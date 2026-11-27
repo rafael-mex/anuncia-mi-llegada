@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:anuncia_mi_llegada/config/connectivity/connectivity_service.dart';
 import 'package:anuncia_mi_llegada/config/mapbox_geocoding.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
@@ -7,25 +8,54 @@ import 'package:anuncia_mi_llegada/presentation/screens/selectors/custom_locatio
 import 'package:anuncia_mi_llegada/presentation/widgets/dialogs/gps_loading_dialog.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+
+/// Qué necesita una opción para poder ejecutarse.
+enum NetworkRequirement {
+  /// No necesita red (por ejemplo, la ubicación manual).
+  none,
+
+  /// Necesita Internet real: mapa y buscador.
+  online,
+
+  /// Funciona sin Internet si se detectó una estación cercana en local.
+  onlineOrNearbyStation,
+}
 
 class MenuItem {
   final Widget title;
   final Widget icon;
   final Widget widget;
   final Future<void> Function(BuildContext context)? onTap;
-  final bool requiresNetwork;
+  final NetworkRequirement networkRequirement;
 
   MenuItem({
     required this.title,
     required this.icon,
     required this.widget,
     this.onTap,
-    this.requiresNetwork = false,
+    this.networkRequirement = NetworkRequirement.none,
   });
+}
+
+/// Indica si una opción debe desactivarse por falta de conexión.
+bool isCustomLocationItemDisabled(
+  MenuItem item, {
+  required bool hasInternet,
+  required bool nearbyDetectionEnabled,
+}) {
+  switch (item.networkRequirement) {
+    case NetworkRequirement.none:
+      return false;
+    case NetworkRequirement.online:
+      return !hasInternet;
+    case NetworkRequirement.onlineOrNearbyStation:
+      return !hasInternet && !nearbyDetectionEnabled;
+  }
 }
 
 final appCustomLocationItems = <MenuItem>[
@@ -48,7 +78,7 @@ final appCustomLocationItems = <MenuItem>[
     ),
     onTap: _openMapAndSend,
     widget: const SizedBox(height: 0),
-    requiresNetwork: true,
+    networkRequirement: NetworkRequirement.online,
   ),
   MenuItem(
     title: Text("USAR UBICACIÓN ACTUAL", style: AppTheme.metroStyle.copyWith(fontSize: 21)),
@@ -57,7 +87,7 @@ final appCustomLocationItems = <MenuItem>[
     ),
     onTap: _getCurrentLocationAndSend,
     widget: const SizedBox(height: 0),
-    requiresNetwork: true,
+    networkRequirement: NetworkRequirement.onlineOrNearbyStation,
   ),
 ];
 
@@ -73,12 +103,12 @@ String buildCustomLocationMessage({
   required bool showTransportName,
   String? transport,
 }) {
-  final location = locationText.trim();
-  final transportName = transport?.trim() ?? '';
-  if (showTransportName && transportName.isNotEmpty) {
-    return '$messageBody la estación del $transportName: $location';
-  }
-  return '$messageBody $location';
+  return buildStationMessage(
+    messageBody: messageBody,
+    stationName: locationText,
+    showTransportName: showTransportName,
+    transportName: transport,
+  );
 }
 
 Future<void> _sendLocation(
@@ -104,6 +134,7 @@ Future<void> _sendLocation(
       category: "UBI.PERSONALIZADA",
       stationName: locationText.trim(),
       transportAndLineName: 'Tipo: $type',
+      transportName: transport ?? '',
       messageTime: DateTime.now(),
     );
     await PreferencesService.saveToHistoryItems(newHistoryItem);
@@ -121,6 +152,17 @@ const Duration _reverseGeocodeRetryDelay = Duration(milliseconds: 600);
 
 const String _addressErrorMessage =
     'No se pudo obtener la dirección. Revisa tu conexión e inténtalo de nuevo.';
+
+/// Explica por qué no se pudo anunciar la ubicación sin Internet.
+String _offlineStationErrorMessage() {
+  if (PreferencesService.nearbyDetectionEnabled) {
+    return 'Sin conexión solo podemos anunciar estaciones cercanas y no estás '
+        'cerca de ninguna. Escribe la ubicación manualmente.';
+  }
+  return 'Sin conexión solo podemos anunciar estaciones cercanas. Elige '
+      'transportes en "Detectar estación cercana" o escribe la ubicación '
+      'manualmente.';
+}
 
 /// Resuelve la dirección de [lat]/[lng] reintentando ante fallos de red.
 ///
@@ -145,17 +187,24 @@ Future<(String? location, String type, String? transport)> _resolveLocationText(
   required double lat,
   required double lng,
   required String defaultType,
+  bool allowNetworkLookup = true,
 }) async {
-  if (PreferencesService.detectNearbyStation.value) {
+  final selectedSystems = PreferencesService.nearbyStationSystems.value;
+  if (selectedSystems.isNotEmpty) {
     final nearest = await StationsRepository.nearestStationWithin(
       latitude: lat,
       longitude: lng,
       maxMeters: StationsRepository.nearbyStationMaxMeters,
+      allowedSystems: selectedSystems,
     );
     if (nearest != null && nearest.name.trim().isNotEmpty) {
       return (nearest.name, 'Estacion cercana', nearest.system);
     }
   }
+
+  // Sin Internet no se intenta la geocodificación: evitaría esperar los 3
+  // reintentos de 8 s para acabar mostrando un error genérico.
+  if (!allowNetworkLookup) return (null, defaultType, null);
 
   final address = await _reverseGeocodeWithRetry(lat, lng);
   if (address == null || address.isEmpty) {
@@ -164,10 +213,11 @@ Future<(String? location, String type, String? transport)> _resolveLocationText(
   return (address, defaultType, null);
 }
 
-void _showAddressError(ScaffoldMessengerState messenger) {
-  messenger.showSnackBar(
-    const SnackBar(content: Text(_addressErrorMessage)),
-  );
+void _showAddressError(
+  ScaffoldMessengerState messenger, {
+  String message = _addressErrorMessage,
+}) {
+  messenger.showSnackBar(SnackBar(content: Text(message)));
 }
 
 Future<void> _openMapAndSend(BuildContext context) async {
@@ -253,17 +303,24 @@ Future<void> _getCurrentLocationAndSend(BuildContext context) async {
     }
 
     // El diálogo se mantiene hasta resolver la dirección, no solo hasta el GPS.
+    final hasInternet = ConnectivityService.hasInternet.value;
     final (location, type, transport) = await _resolveLocationText(
       lat: position.latitude,
       lng: position.longitude,
       defaultType: 'Ubicacion actual',
+      allowNetworkLookup: hasInternet,
     );
 
     if (cancelled.value) return;
     closeDialog();
 
     if (location == null) {
-      _showAddressError(messenger);
+      _showAddressError(
+        messenger,
+        message: hasInternet
+            ? _addressErrorMessage
+            : _offlineStationErrorMessage(),
+      );
       return;
     }
     if (!context.mounted) return;

@@ -24,22 +24,6 @@ class MovilidadDbRepository {
   static const String _dbAsset = 'assets/data/db/movilidadIntegrada.db';
   static const String _dbFileName = 'movilidadIntegrada.db';
 
-  /// Sistemas considerados al detectar la estación más cercana.
-  ///
-  /// Se excluyen deliberadamente `RTP` y `Corredores Concesionados`: sus
-  /// paradas no son estaciones con nombre propio que valga la pena anunciar.
-  static const List<String> _nearbySystems = <String>[
-    'Metro',
-    'Metrobús',
-    'Trolebús',
-    'Cablebús',
-    'Tren Ligero',
-    'Mexibús',
-    'Mexicable',
-    'Trenes del Valle de México',
-    'Pumabús',
-  ];
-
   Database? _db;
   final Map<String, List<TransportsModel>> _transportsCache = {};
   List<StationPoint>? _stationsCache;
@@ -186,18 +170,19 @@ class MovilidadDbRepository {
     return result;
   }
 
-  /// Estaciones con coordenadas conocidas de los sistemas soportados.
+  /// Todas las estaciones con coordenadas conocidas.
+  ///
+  /// No se filtra por transporte aquí: la selección del usuario cambia en
+  /// caliente, así que el filtro se aplica en [StationsRepository] sobre esta
+  /// lista cacheada.
   Future<List<StationPoint>> loadAllStations() async {
     final cached = _stationsCache;
     if (cached != null) return cached;
 
     final db = await _database();
-    final placeholders = List.filled(_nearbySystems.length, '?').join(',');
     final rows = db.select(
       'SELECT name, name_sig, system_label, lat, lon FROM stations '
-      'WHERE lat IS NOT NULL AND lon IS NOT NULL '
-      'AND system_label IN ($placeholders)',
-      _nearbySystems,
+      'WHERE lat IS NOT NULL AND lon IS NOT NULL',
     );
 
     final stations = <StationPoint>[

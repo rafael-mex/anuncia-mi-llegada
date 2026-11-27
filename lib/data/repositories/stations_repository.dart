@@ -1,6 +1,7 @@
 import 'package:latlong2/latlong.dart';
 
 import '../../config/preferences/preferences_service.dart';
+import '../models/nearby_station_transport.dart';
 import '../models/station_point.dart';
 import 'movilidad_db_repository.dart';
 
@@ -16,20 +17,25 @@ class StationsRepository {
 
   /// Estación más cercana a [latitude]/[longitude] dentro de [maxMeters].
   ///
-  /// Devuelve la [StationPoint] completa (nombre y transporte) para poder
-  /// anunciar el transporte cuando la ubicación coincide con una estación.
+  /// Solo se consideran los sistemas de [allowedSystems] (por defecto, los
+  /// transportes detectados históricamente). Devuelve la [StationPoint]
+  /// completa (nombre y transporte) para poder anunciar el transporte cuando
+  /// la ubicación coincide con una estación.
   static Future<StationPoint?> nearestStationWithin({
     required double latitude,
     required double longitude,
     required double maxMeters,
+    Set<String>? allowedSystems,
   }) async {
     final stations = await loadAllStations();
+    final allowed = allowedSystems ?? defaultNearbyStationSystems;
     final origin = LatLng(latitude, longitude);
 
     StationPoint? nearest;
     var minDistance = double.infinity;
 
     for (final station in stations) {
+      if (!allowed.contains(station.system)) continue;
       final distance = _distance.as(
         LengthUnit.Meter,
         origin,

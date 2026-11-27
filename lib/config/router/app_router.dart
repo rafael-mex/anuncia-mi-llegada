@@ -25,6 +25,12 @@ final appRouter = GoRouter(
           FadeSlidePage<void>(child: SettingsScreen(version: appVersion)),
     ),
     GoRoute(
+      path: '/nearby_transports',
+      name: NearbyTransportsScreen.name,
+      pageBuilder: (context, state) =>
+          const FadeSlidePage<void>(child: NearbyTransportsScreen()),
+    ),
+    GoRoute(
       path: '/history',
       name: HistoryScreen.name,
       pageBuilder: (context, state) =>

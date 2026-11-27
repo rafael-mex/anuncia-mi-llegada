@@ -2,6 +2,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:anuncia_mi_llegada/data/models/mi_model.dart';
+import 'package:anuncia_mi_llegada/data/models/nearby_station_transport.dart';
 import 'package:anuncia_mi_llegada/data/repositories/movilidad_db_repository.dart';
 import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -136,6 +137,20 @@ void main() {
     }
   });
 
+  test('el catálogo de detección cubre todos los transportes de la base', () async {
+    final transports = await load();
+    final catalogNames = nearbyStationTransports.map((t) => t.name).toSet();
+
+    expect(nearbyStationTransports.length, transports.length);
+    for (final transport in transports) {
+      expect(
+        catalogNames.contains(transport.name),
+        isTrue,
+        reason: transport.name,
+      );
+    }
+  });
+
   test('las estaciones cercanas se leen de la base', () async {
     final stations = await MovilidadDbRepository.instance.loadAllStations();
 
@@ -167,6 +182,38 @@ void main() {
     );
 
     expect(nearest, isNull);
+  });
+
+  test('la carga incluye las paradas de los transportes condicionados', () async {
+    final stations = await StationsRepository.loadAllStations();
+
+    expect(stations.any((s) => s.system == 'RTP'), isTrue);
+    expect(
+      stations.any((s) => s.system == 'Corredores Concesionados'),
+      isTrue,
+    );
+  });
+
+  test('nearestStationWithin solo considera los sistemas permitidos', () async {
+    final stations = await StationsRepository.loadAllStations();
+    final rtpStation = stations.firstWhere((s) => s.system == 'RTP');
+
+    final withRtp = await StationsRepository.nearestStationWithin(
+      latitude: rtpStation.latitude,
+      longitude: rtpStation.longitude,
+      maxMeters: StationsRepository.nearbyStationMaxMeters,
+      allowedSystems: {'RTP'},
+    );
+    final withoutRtp = await StationsRepository.nearestStationWithin(
+      latitude: rtpStation.latitude,
+      longitude: rtpStation.longitude,
+      maxMeters: StationsRepository.nearbyStationMaxMeters,
+      allowedSystems: {'Metro'},
+    );
+
+    expect(withRtp, isNotNull);
+    expect(withRtp!.system, 'RTP');
+    expect(withoutRtp?.system == 'RTP', isFalse);
   });
 
   test('loadLineDirection invierte la ida en líneas simétricas', () async {

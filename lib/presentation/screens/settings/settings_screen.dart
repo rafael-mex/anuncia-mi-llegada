@@ -31,7 +31,6 @@ class SettingsScreen extends StatelessWidget {
           //-------------------------------------
           child: SettingsScreenLayout(
             settingsView: _SettingsView(version: version),
-            version: '',
           ),
           );
         },
@@ -66,7 +65,7 @@ class _ResetSettingsButton extends StatelessWidget {
         PreferencesService.willBeShowedLineNamesInMessage,
         PreferencesService.willBeShowedInstitutionsName,
         PreferencesService.whatMessagingAppYouWillUse,
-        PreferencesService.detectNearbyStation,
+        PreferencesService.nearbyStationSystems,
         PreferencesService.showDynamicIcon
       ]),
       builder: (context, _) {

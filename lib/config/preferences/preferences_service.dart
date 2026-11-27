@@ -1,4 +1,5 @@
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
+import 'package:anuncia_mi_llegada/data/models/nearby_station_transport.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -33,7 +34,6 @@ class PreferencesService {
   static const bool defaultWillBeShowedLineNamesInMessage = true;
   static const bool defaultWillBeShowedInstitutionsName = true;
   static const String defaultWhatMessagingAppYouWillUse = messagingAppSms;
-  static const bool defaultDetectNearbyStation = true;
   static const bool defShowTheDynamicIcon = false;
 
   //------- ValueNotifiers: -------
@@ -53,8 +53,16 @@ class PreferencesService {
     defaultWillBeShowedInstitutionsName,
   );
 
-  static final detectNearbyStation = 
-    ValueNotifier<bool>(defaultDetectNearbyStation);
+  /// Transportes que se tienen en cuenta al buscar una estación cercana.
+  ///
+  /// Sustituye al antiguo interruptor `detectNearbyStation`: un set vacío
+  /// equivale a "detección desactivada".
+  static final nearbyStationSystems = ValueNotifier<Set<String>>(
+    {...defaultNearbyStationSystems},
+  );
+
+  static bool get nearbyDetectionEnabled =>
+      nearbyStationSystems.value.isNotEmpty;
 
   static final whatMessagingAppYouWillUse = ValueNotifier<String>(
     defaultWhatMessagingAppYouWillUse,
@@ -98,7 +106,10 @@ static String _themeModeToString(ThemeMode mode) {
       willBeShowedInstitutionsName.value !=
           defaultWillBeShowedInstitutionsName ||
 
-      detectNearbyStation.value != defaultDetectNearbyStation ||
+      !sameNearbyStationSystems(
+        nearbyStationSystems.value,
+        defaultNearbyStationSystems,
+      ) ||
 
       whatMessagingAppYouWillUse.value != defaultWhatMessagingAppYouWillUse ||
 
@@ -114,6 +125,22 @@ static String _themeModeToString(ThemeMode mode) {
     return messagingAppOptions.contains(migrated)
         ? migrated
         : defaultWhatMessagingAppYouWillUse;
+  }
+
+  /// Traduce la preferencia persistida a la selección vigente.
+  ///
+  /// La key nueva manda; si no existe, el interruptor antiguo `false` significa
+  /// "ningún transporte" y `true`/ausente los 9 transportes históricos.
+  static Set<String> resolveNearbyStationSystems(
+    List<String>? storedSystems,
+    bool? legacyDetectNearbyStation,
+  ) {
+    if (storedSystems != null) {
+      return normalizeNearbyStationSystems(storedSystems);
+    }
+    return legacyDetectNearbyStation == false
+        ? <String>{}
+        : {...defaultNearbyStationSystems};
   }
 
   static Future<void> init() async {
@@ -142,9 +169,30 @@ static String _themeModeToString(ThemeMode mode) {
         _preferences.getBool('willBeShowedInstitutionsName') ??
         defaultWillBeShowedInstitutionsName;
 
-    detectNearbyStation.value =
-        _preferences.getBool('detectNearbyStation') ??
-        defaultDetectNearbyStation;
+    // Migración del antiguo interruptor `detectNearbyStation` a la lista de
+    // transportes. Si ya existe la key nueva se respeta (normalizando), y si no
+    // se traduce el bool: apagado → set vacío, encendido/ausente → los 9 de
+    // siempre. La key antigua se borra para no repetir la migración.
+    final storedSystems = _preferences.getStringList('nearbyStationSystems');
+    final legacyDetectNearbyStation =
+        _preferences.getBool('detectNearbyStation');
+    nearbyStationSystems.value = resolveNearbyStationSystems(
+      storedSystems,
+      legacyDetectNearbyStation,
+    );
+    if (storedSystems == null ||
+        !sameNearbyStationSystems(
+          storedSystems.toSet(),
+          nearbyStationSystems.value,
+        )) {
+      await _preferences.setStringList(
+        'nearbyStationSystems',
+        nearbyStationSystems.value.toList()..sort(),
+      );
+    }
+    if (legacyDetectNearbyStation != null) {
+      await _preferences.remove('detectNearbyStation');
+    }
 
     showDynamicIcon.value =
         _preferences.getBool('showDynamicIcon') ?? defShowTheDynamicIcon;
@@ -209,9 +257,16 @@ static String _themeModeToString(ThemeMode mode) {
     await _preferences.setString('whatMessagingAppYouWillUse', resolved);
   }
 
-  static Future<void> setDetectNearbyStation(bool value) async {
-    detectNearbyStation.value = value;
-    await _preferences.setBool('detectNearbyStation', value);
+  static Future<void> setNearbyStationSystems(Iterable<String> systems) async {
+    final normalized = normalizeNearbyStationSystems(systems);
+    if (sameNearbyStationSystems(nearbyStationSystems.value, normalized)) {
+      return;
+    }
+    nearbyStationSystems.value = normalized;
+    await _preferences.setStringList(
+      'nearbyStationSystems',
+      normalized.toList()..sort(),
+    );
   }
 
   static Future<void> setDynamicIcon(bool value) async {
@@ -261,7 +316,7 @@ static String _themeModeToString(ThemeMode mode) {
 
     whatMessagingAppYouWillUse.value = defaultWhatMessagingAppYouWillUse;
 
-    detectNearbyStation.value = defaultDetectNearbyStation;
+    nearbyStationSystems.value = {...defaultNearbyStationSystems};
 
     showDynamicIcon.value = defShowTheDynamicIcon;
 
@@ -287,9 +342,9 @@ static String _themeModeToString(ThemeMode mode) {
       defaultWhatMessagingAppYouWillUse,
     );
 
-    await _preferences.setBool(
-      'detectNearbyStation',
-      defaultDetectNearbyStation,
+    await _preferences.setStringList(
+      'nearbyStationSystems',
+      nearbyStationSystems.value.toList()..sort(),
     );
 
     await _preferences.setBool(

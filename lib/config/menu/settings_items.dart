@@ -1,5 +1,6 @@
 import 'package:anuncia_mi_llegada/config/connectivity/connectivity_service.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
+import 'package:anuncia_mi_llegada/presentation/screens/settings/nearby_transports_screen.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
@@ -7,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_svg/svg.dart';
 import 'package:light_dark_theme_toggle/light_dark_theme_toggle.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:go_router/go_router.dart';
 
 class MenuItem {
   final Widget title;
@@ -42,7 +44,7 @@ final appSettingsItems = <MenuItem>[
       "Modifica el aspecto y algunas de \nlas funciones de la app.",
       style: AppTheme.nunitoFamilySubtitle,
     ),
-    icon: const AppIcon(),
+    icon: const AppIcon(isTruetoggle: true),
     //Configuraciones de la sección:
     showedConfigurations: Padding(
       padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 8.0),
@@ -116,15 +118,23 @@ final appSettingsItems = <MenuItem>[
                 //Grupo: Localización
                 Text("Localización", style: dynamicStyle),
                 Divider(color: dynamicColor, thickness: 1, height: 8),
-                ValueListenableBuilder<bool>(
-                  valueListenable: PreferencesService.detectNearbyStation,
-                  builder: (context, value, _) => _AdaptiveSwitchTile(
+                ValueListenableBuilder<Set<String>>(
+                  valueListenable: PreferencesService.nearbyStationSystems,
+                  builder: (context, selected, _) => ListTile(
+                    contentPadding: EdgeInsets.zero,
                     title: Text(
-                      "Detectar estacion cercana al enviar\nla ubicacion",
+                      "Detectar estación cercana al enviar\nla ubicación",
                       style: dynamicStyle,
                     ),
-                    value: value,
-                    onChanged: PreferencesService.setDetectNearbyStation,
+                    subtitle: Text(
+                      selected.isEmpty
+                          ? "Ninguno seleccionado"
+                          : "${selected.length} transportes seleccionados",
+                      style: dynamicStyle.copyWith(fontSize: 11),
+                    ),
+                    trailing: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
+                    onTap: () =>
+                        context.pushNamed(NearbyTransportsScreen.name),
                   ),
                 ),
                 //--------------------------------
@@ -384,9 +394,9 @@ final appSettingsItems = <MenuItem>[
 
                 //Mandar correo
                 ValueListenableBuilder<bool>(
-                  valueListenable: ConnectivityService.isOnline,
-                  builder: (context, isOnline, _) {
-                    final disabled = !isOnline;
+                  valueListenable: ConnectivityService.hasInternet,
+                  builder: (context, hasInternet, _) {
+                    final disabled = !hasInternet;
                     return InkWell(
                       onTap: disabled
                           ? null
@@ -433,9 +443,9 @@ final appSettingsItems = <MenuItem>[
 
                 //Mandar a la página de github
                 ValueListenableBuilder<bool>(
-                  valueListenable: ConnectivityService.isOnline,
-                  builder: (context, isOnline, _) {
-                    final disabled = !isOnline;
+                  valueListenable: ConnectivityService.hasInternet,
+                  builder: (context, hasInternet, _) {
+                    final disabled = !hasInternet;
                     return InkWell(
                       onTap: disabled
                           ? null
@@ -840,7 +850,10 @@ class _IconOption extends StatelessWidget {
 
 // ------ Ícono de la sección Aplicación ------
 class AppIcon extends StatelessWidget {
-  const AppIcon({super.key});
+  
+  final bool isTruetoggle;
+
+  const AppIcon({super.key, required this.isTruetoggle});
 
   @override
   Widget build(BuildContext context) {
@@ -848,7 +861,7 @@ class AppIcon extends StatelessWidget {
       valueListenable: PreferencesService.showDynamicIcon,
       builder: (context, showDynamic, _) {
         return showDynamic
-            ? const AppearanceIcon(toggleOnTap: true)
+            ? AppearanceIcon(toggleOnTap: isTruetoggle)
             : SvgPicture.asset(
                 'assets/icons/config_icons/aplicacion.svg',
                 width: 66,

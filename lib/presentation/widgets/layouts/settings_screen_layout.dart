@@ -7,11 +7,9 @@ import 'package:flutter/material.dart';
 class SettingsScreenLayout extends StatelessWidget {
   const SettingsScreenLayout({
     super.key,
-    required this.version,
     required this.settingsView,
   });
 
-  final String version;
   final Widget settingsView;
 
   @override
