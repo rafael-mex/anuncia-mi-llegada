@@ -78,6 +78,13 @@ class _TransportsList extends StatelessWidget {
     PreferencesService.setNearbyStationSystems(const <String>{});
   }
 
+  bool _isDark(BuildContext context) {
+    final mode = isTrueDarkMode.value;
+    if (mode == ThemeMode.dark) return true;
+    if (mode == ThemeMode.light) return false;
+    return Theme.of(context).brightness == Brightness.dark;
+  }
+
   @override
   Widget build(BuildContext context) {
     return ValueListenableBuilder<Set<String>>(
@@ -104,6 +111,9 @@ class _TransportsList extends StatelessWidget {
                 children: [
                   CustomButton(
                     key: const ValueKey('select_all_nearby_transports'),
+                    forcedColor: _isDark(context)
+                        ? const Color.fromARGB(255, 33, 16, 3)
+                        : Color(0xFFF69346),
                     buttonAction: _selectAll,
                     textOfButton: Text(
                       'Seleccionar todo',
@@ -116,6 +126,9 @@ class _TransportsList extends StatelessWidget {
                   CustomButton(
                     key: const ValueKey('clear_all_nearby_transports'),
                     buttonAction: _clearAll,
+                    forcedColor: _isDark(context)
+                        ? const Color.fromARGB(255, 33, 16, 3)
+                        : Color(0xFFF69346),
                     textOfButton: ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 260),
                       child: Text(
