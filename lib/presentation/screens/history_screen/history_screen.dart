@@ -7,6 +7,7 @@ import 'package:anuncia_mi_llegada/theme/app_theme.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
+import 'package:anuncia_mi_llegada/utils/sos_message_helper.dart';
 import 'package:flutter/material.dart';
 
 /// Categorías disponibles en el filtro del historial.
@@ -42,6 +43,20 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   String selectCategory = 'TODOS';
+
+  Widget _buildMessageTitle(HistoryItems history) {
+    if (history.category == 'SOS' &&
+        history.stationName.startsWith(sosMessagePrefix)) {
+      return Text(
+        sosMessagePrefix,
+        style: AppTheme.nunitoFamily.copyWith(color: AppTheme.sosRed),
+      );
+    }
+
+    final text =
+        history.stationName[0].toUpperCase() + history.stationName.substring(1);
+    return Text(text, style: AppTheme.nunitoFamily);
+  }
 
   Future<void> _resendMessage(HistoryItems record) async {
     final result = await resendHistoryMessage(record);
@@ -253,13 +268,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
                                             crossAxisAlignment:
                                                 CrossAxisAlignment.start,
                                             children: [
-                                              Text(
-                                                history.stationName[0]
-                                                        .toUpperCase() +
-                                                    history.stationName
-                                                        .substring(1),
-                                                style: AppTheme.nunitoFamily,
-                                              ),
+                                              _buildMessageTitle(history),
                                               const SizedBox(height: 2),
                                               Text(
                                                 history.transportAndLineName,

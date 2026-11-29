@@ -40,6 +40,8 @@ class AppTheme {
     fontWeight: FontWeight.w700,
   );
 
+  static const Color sosRed = Color(0xFFD32F2F);
+
   //---- Selector Widget ----
 
   //Contenedor naranja (LM = Modo Claro, DM = Modo Oscuro)

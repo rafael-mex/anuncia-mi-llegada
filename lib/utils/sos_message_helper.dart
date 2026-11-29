@@ -4,6 +4,8 @@
 /// La dirección es opcional porque sin Internet no se puede geocodificar; las
 /// coordenadas y el enlace de Maps siempre se incluyen para poder localizar a
 /// la persona aunque no haya conexión.
+const String sosMessagePrefix = '¡Me encuentro en peligro!';
+
 String buildSosMessage({
   String? stationName,
   String? transportName,
@@ -12,7 +14,7 @@ String buildSosMessage({
   required double latitude,
   required double longitude,
 }) {
-  final buffer = StringBuffer('¡Me encuentro en peligro!');
+  final buffer = StringBuffer(sosMessagePrefix);
 
   final station = stationName?.trim() ?? '';
   if (station.isNotEmpty) {
