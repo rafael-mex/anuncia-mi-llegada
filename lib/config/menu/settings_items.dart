@@ -141,6 +141,14 @@ final appSettingsItems = <MenuItem>[
                     onTap: () => context.pushNamed(NearbyTransportsScreen.name),
                   ),
                 ),
+
+                //Espacio entre grupos
+                const SizedBox(height: 20),
+
+                // Grupo: Funciones
+                Text("Funciones", style: dynamicStyle),
+                Divider(color: dynamicColor, thickness: 1, height: 8),
+
                 _ShakeActionSelector(style: dynamicStyle),
                 //--------------------------------
               ],
