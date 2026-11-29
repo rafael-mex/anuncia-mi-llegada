@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/history_screen_layout.dart';
@@ -7,6 +8,28 @@ import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:flutter/material.dart';
+
+/// Categorías disponibles en el filtro del historial.
+///
+/// Deben coincidir con los valores que produce `transportCategory`; si no,
+/// los mensajes de ese transporte nunca aparecen al filtrar.
+const List<String> historyCategories = [
+  'TODOS',
+  'LÍNEAS',
+  'CABLEBÚS',
+  'CORREDORES',
+  'METRO',
+  'METROBÚS',
+  'MEXÍBUS',
+  'MEXICABLE',
+  'PUMABÚS',
+  'RTP',
+  'TREN LIGERO',
+  'TRENES V.M',
+  'TROLEBÚS',
+  'SOS',
+  'UBI.PERSONALIZADA',
+];
 
 class HistoryScreen extends StatefulWidget {
   static const name = 'history_screen';
@@ -19,21 +42,6 @@ class HistoryScreen extends StatefulWidget {
 
 class _HistoryScreenState extends State<HistoryScreen> {
   String selectCategory = 'TODOS';
-
-  final List<String> categories = [
-    'TODOS',
-    'LÍNEAS',
-    'CABLEBÚS',
-    'METRO',
-    'METROBÚS',
-    'MEXIBÚS',
-    'MEXICABLE',
-    'TREN LIGERO',
-    'TRENES V.M',
-    'TROLEBÚS',
-    'SOS',
-    'UBI.PERSONALIZADA',
-  ];
 
   Future<void> _resendMessage(HistoryItems record) async {
     final result = await resendHistoryMessage(record);
@@ -98,40 +106,54 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 children: [
                   ValueListenableBuilder<List<HistoryItems>>(
                     valueListenable: PreferencesService.historyList,
-                    builder: (context, historyItems, _) => SizedBox(
-                      height: 30,
-                      child: ListView.separated(
-                        scrollDirection: Axis.horizontal,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        itemCount: categories.length,
-                        separatorBuilder: (context, index) => const Padding(
-                          padding: EdgeInsets.symmetric(horizontal: 12),
-                          child: Text('|', style: AppTheme.metroStyle),
-                        ),
-                        itemBuilder: (context, index) {
-                          final category = categories[index];
-                          final isSelected = category == selectCategory;
-                          final label = category == 'TODOS'
-                              ? 'TODOS (${historyItems.length})'
-                              : category;
-                          return GestureDetector(
-                            onTap: () =>
-                                setState(() => selectCategory = category),
-                            child: Center(
-                              child: Text(
-                                label,
-                                style: isSelected
-                                    ? AppTheme.metroStyle
-                                    : AppTheme.metroStyle.copyWith(
-                                        color: AppTheme.metroStyle.color
-                                            ?.withValues(alpha: 0.66),
-                                      ),
+                    builder: (context, historyItems, _) {
+                      final currentLabel = selectCategory == 'TODOS'
+                          ? 'TODOS (${historyItems.length})'
+                          : selectCategory;
+
+                      return SizedBox(
+                        height: 30,
+                        child: Align(
+                          alignment: Alignment.center,
+                          child: Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 20),
+                            child: AdaptivePopupMenuButton.widget<String>(
+                              items: [
+                                for (final category in historyCategories)
+                                  AdaptivePopupMenuItem<String>(
+                                    label: category == 'TODOS'
+                                        ? 'TODOS (${historyItems.length})'
+                                        : category,
+                                    value: category,
+                                    selected: category == selectCategory,
+                                  ),
+                              ],
+                              onSelected: (_, item) {
+                                final value = item.value;
+                                if (value == null) return;
+                                setState(() => selectCategory = value);
+                              },
+                              child: Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  Text(
+                                    currentLabel,
+                                    style: AppTheme.metroStyle,
+                                  ),
+                                  const SizedBox(width: 4),
+                                  Icon(
+                                    Icons.keyboard_arrow_down_rounded,
+                                    size: 18,
+                                    color: AppTheme.metroStyle.color,
+                                  ),
+                                ],
                               ),
                             ),
-                          );
-                        },
-                      ),
-                    ),
+                          ),
+                        ),
+                      );
+                    },
                   ),
                   const SizedBox(height: 8),
                   Divider(
