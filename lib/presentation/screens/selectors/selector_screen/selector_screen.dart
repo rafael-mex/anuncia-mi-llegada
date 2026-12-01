@@ -6,7 +6,7 @@ import 'package:anuncia_mi_llegada/data/repositories/mi_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/screens/screens.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/selector_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/selector/selector_widget.dart';
-import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/implement_background.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/station_message_helper.dart';
@@ -253,73 +253,64 @@ class _SelectorScreenState extends State<SelectorScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      //Implementación del backgroundColor
       backgroundColor: Colors.transparent,
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: isTrueDarkMode,
-        builder: (context, themeMode, _) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isDark ? null : AppTheme.backgroundColorLM,
-              gradient: isDark ? AppTheme.backgroundColorDM : null,
-            ),
-            //-------------------------------------
-            child: SelectorScreenLayout(
-              /* Return Button: */ showReturnButton:
-                  _step != SelectorStep.transports,
-              onReturnTap: _goBack,
-              //------------------
-              selector: FutureBuilder<List<TransportsModel>>(
-                future: _transportsFuture,
-                builder: (context, snapshot) {
-                  //Indicador de progreso de carga del selector
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return const SizedBox(
-                      width: 340,
-                      height: double.infinity,
-                      child: Center(child: CircularProgressIndicator()),
-                    );
-                  }
-                  //---------------------------------------------
-
-                  //Captura de errores
-                  if (snapshot.hasError) {
-                    return Center(
-                      child: Text(
-                        'No se supone que debería de haber esto ;( : ${snapshot.error}',
-                      ),
-                    );
-                  }
-                  //-------------------
-
-                  final transports = snapshot.data ?? [];
-                  //SelectorWidget
-                  return SelectorWidget(
-                    step: _step,
-                    transports: transports,
-                    transport: _transport,
-                    line: _line,
-                    avenue: _avenue,
-                    direction: _direction,
-                    isReversing: _isReversing,
-                    onReverse: _reverseDirection,
-                    onTransportSelected: _selectTransport,
-                    onLineSelected: _selectLine,
-                    onAvenueSelected: _selectAvenue,
-                    onCustomLocationTap: () =>
-                        context.pushNamed(CustomLocationScreen.name),
-                    onLineOnlySelected: _sendLineOnlyMessage,
-                    onStationSelected: _sendStationMessage,
+      body: Stack(
+        children: [
+          //Implementación del backgroundColor
+          ImplementBackground(),
+          //----------------------------------
+          SelectorScreenLayout(
+            /* Return Button: */ showReturnButton:
+                _step != SelectorStep.transports,
+            onReturnTap: _goBack,
+            //------------------
+            selector: FutureBuilder<List<TransportsModel>>(
+              future: _transportsFuture,
+              builder: (context, snapshot) {
+                //Indicador de progreso de carga del selector
+                if (snapshot.connectionState == ConnectionState.waiting) {
+                  return const SizedBox(
+                    width: 340,
+                    height: double.infinity,
+                    child: Center(child: CircularProgressIndicator()),
                   );
-                  //----------------
-                },
-              ),
+                }
+                //---------------------------------------------
+
+                //Captura de errores
+                if (snapshot.hasError) {
+                  return Center(
+                    child: Text(
+                      'No se supone que debería de haber esto ;( : ${snapshot.error}',
+                    ),
+                  );
+                }
+                //-------------------
+
+                final transports = snapshot.data ?? [];
+                //SelectorWidget
+                return SelectorWidget(
+                  step: _step,
+                  transports: transports,
+                  transport: _transport,
+                  line: _line,
+                  avenue: _avenue,
+                  direction: _direction,
+                  isReversing: _isReversing,
+                  onReverse: _reverseDirection,
+                  onTransportSelected: _selectTransport,
+                  onLineSelected: _selectLine,
+                  onAvenueSelected: _selectAvenue,
+                  onCustomLocationTap: () =>
+                      context.pushNamed(CustomLocationScreen.name),
+                  onLineOnlySelected: _sendLineOnlyMessage,
+                  onStationSelected: _sendStationMessage,
+                );
+                //----------------
+              },
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

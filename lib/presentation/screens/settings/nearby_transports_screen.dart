@@ -3,6 +3,7 @@ import 'package:anuncia_mi_llegada/data/models/nearby_station_transport.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/nearby_transports_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/custom_button.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/implement_background.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:adaptive_platform_ui/adaptive_platform_ui.dart';
 import 'package:flutter/material.dart';
@@ -18,23 +19,13 @@ class NearbyTransportsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: PreferencesService.isTrueDarkMode,
-        builder: (context, themeMode, _) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isDark ? null : AppTheme.backgroundColorLM,
-              gradient: isDark ? AppTheme.backgroundColorDM : null,
-            ),
-            // -------------------------------------
-            child: NearbyTransportsScreenLayout(
-              nearbyTransportsView: const _TransportsList(),
-            ),
-          );
-        },
+      body: Stack(
+        children: [
+          ImplementBackground(),
+          NearbyTransportsScreenLayout(
+            nearbyTransportsView: const _TransportsList(),
+          ),
+        ],
       ),
     );
   }

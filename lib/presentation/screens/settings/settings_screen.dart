@@ -2,7 +2,7 @@ import 'package:anuncia_mi_llegada/config/menu/settings_items.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/buttons/reset_button.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/settings_screen_layout.dart';
-import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/implement_background.dart';
 import 'package:flutter/material.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -17,27 +17,19 @@ class SettingsScreen extends StatelessWidget {
     return Scaffold(
       //Implementación del backgroundColor
       backgroundColor: Colors.transparent,
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: PreferencesService.isTrueDarkMode,
-        builder: (context, themeMode, _) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isDark ? null : AppTheme.backgroundColorLM,
-              gradient: isDark ? AppTheme.backgroundColorDM : null,
-            ),
+      body: Stack(
+        children: [
+          ImplementBackground(),
           //-------------------------------------
-          child: SettingsScreenLayout(
+          SettingsScreenLayout(
             settingsView: _SettingsView(version: version),
           ),
-          );
-        },
+        ],
       ),
     );
   }
 }
+
 
 // ------------- Versión de la aplicación
 class _ApplicationVersion extends StatelessWidget {

@@ -4,6 +4,7 @@ import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/data/models/history_items.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/history_screen_layout.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/implement_background.dart';
 import 'package:anuncia_mi_llegada/utils/platform_dialog_helper.dart';
 import 'package:anuncia_mi_llegada/utils/resend_message_helper.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
@@ -101,199 +102,189 @@ class _HistoryScreenState extends State<HistoryScreen> {
     return Scaffold(
       //Implementación del backgroundColor
       backgroundColor: Colors.transparent,
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: isTrueDarkMode,
-        builder: (context, themeMode, _) {
-          final isDark =
-              themeMode == ThemeMode.dark ||
-              (themeMode == ThemeMode.system &&
-                  MediaQuery.platformBrightnessOf(context) == Brightness.dark);
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isDark ? null : AppTheme.backgroundColorLM,
-              gradient: isDark ? AppTheme.backgroundColorDM : null,
-            ),
-            //-------------------------------------
-            child: HistoryScreenLayout(
-              historyWidget: Column(
-                children: [
-                  ValueListenableBuilder<List<HistoryItems>>(
-                    valueListenable: PreferencesService.historyList,
-                    builder: (context, historyItems, _) {
-                      final currentLabel = selectCategory == 'TODOS'
-                          ? 'TODOS (${historyItems.length})'
-                          : selectCategory;
-
-                      return SizedBox(
-                        height: 30,
-                        child: Align(
-                          alignment: Alignment.center,
-                          child: Padding(
-                            padding: const EdgeInsets.symmetric(horizontal: 20),
-                            child: AdaptivePopupMenuButton.widget<String>(
-                              items: [
-                                for (final category in historyCategories)
-                                  AdaptivePopupMenuItem<String>(
-                                    label: category == 'TODOS'
-                                        ? 'TODOS (${historyItems.length})'
-                                        : category,
-                                    value: category,
-                                    selected: category == selectCategory,
-                                  ),
+      body: 
+      Stack(
+        children: [
+          //Implementación del Background
+          ImplementBackground(),
+          //-----------------------------
+          HistoryScreenLayout(
+            historyWidget: Column(
+              children: [
+                ValueListenableBuilder<List<HistoryItems>>(
+                  valueListenable: PreferencesService.historyList,
+                  builder: (context, historyItems, _) {
+                    final currentLabel = selectCategory == 'TODOS'
+                        ? 'TODOS (${historyItems.length})'
+                        : selectCategory;
+          
+                    return SizedBox(
+                      height: 30,
+                      child: Align(
+                        alignment: Alignment.center,
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                          child: AdaptivePopupMenuButton.widget<String>(
+                            items: [
+                              for (final category in historyCategories)
+                                AdaptivePopupMenuItem<String>(
+                                  label: category == 'TODOS'
+                                      ? 'TODOS (${historyItems.length})'
+                                      : category,
+                                  value: category,
+                                  selected: category == selectCategory,
+                                ),
+                            ],
+                            onSelected: (_, item) {
+                              final value = item.value;
+                              if (value == null) return;
+                              setState(() => selectCategory = value);
+                            },
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Text(
+                                  currentLabel,
+                                  style: AppTheme.metroStyle,
+                                ),
+                                const SizedBox(width: 4),
+                                Icon(
+                                  Icons.keyboard_arrow_down_rounded,
+                                  size: 18,
+                                  color: AppTheme.metroStyle.color,
+                                ),
                               ],
-                              onSelected: (_, item) {
-                                final value = item.value;
-                                if (value == null) return;
-                                setState(() => selectCategory = value);
-                              },
-                              child: Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    currentLabel,
-                                    style: AppTheme.metroStyle,
-                                  ),
-                                  const SizedBox(width: 4),
-                                  Icon(
-                                    Icons.keyboard_arrow_down_rounded,
-                                    size: 18,
-                                    color: AppTheme.metroStyle.color,
-                                  ),
-                                ],
-                              ),
                             ),
                           ),
                         ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 8),
-                  Divider(
-                    color: Color(0xFFF69346),
-                    thickness: 1,
-                    height: 8,
-                    indent: 20,
-                    endIndent: 20,
-                  ),
-                  const SizedBox(height: 10),
-                  //Historial
-                  Expanded(
-                    child: ValueListenableBuilder<List<HistoryItems>>(
-                      valueListenable: PreferencesService.historyList,
-                      builder: (context, historyItems, _) {
-                        final filteredList = selectCategory == 'TODOS'
-                            ? historyItems
-                            : historyItems
-                                  .where(
-                                    (item) => item.category == selectCategory,
-                                  )
-                                  .toList();
-
-                        if (filteredList.isEmpty) {
-                          return const Center(
-                            child: Text(
-                              'Aún no has anunciado tu llegada',
-                              style: AppTheme.nunitoFamilySubtitle,
-                            ),
-                          );
-                        }
-
-                        return ListView.builder(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 10,
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 8),
+                Divider(
+                  color: Color(0xFFF69346),
+                  thickness: 1,
+                  height: 8,
+                  indent: 20,
+                  endIndent: 20,
+                ),
+                const SizedBox(height: 10),
+                //Historial
+                Expanded(
+                  child: ValueListenableBuilder<List<HistoryItems>>(
+                    valueListenable: PreferencesService.historyList,
+                    builder: (context, historyItems, _) {
+                      final filteredList = selectCategory == 'TODOS'
+                          ? historyItems
+                          : historyItems
+                                .where(
+                                  (item) => item.category == selectCategory,
+                                )
+                                .toList();
+          
+                      if (filteredList.isEmpty) {
+                        return const Center(
+                          child: Text(
+                            'Aún no has anunciado tu llegada',
+                            style: AppTheme.nunitoFamilySubtitle,
                           ),
-                          itemCount: filteredList.length,
-                          itemBuilder: (context, index) {
-                            final history = filteredList[index];
-                            return Padding(
-                              padding: const EdgeInsets.only(bottom: 20),
-                              child: Dismissible(
-                                key: ValueKey(history.id),
-                                direction: DismissDirection.endToStart,
-                                background: Container(
-                                  alignment: Alignment.centerRight,
-                                  padding: const EdgeInsets.only(right: 24),
-                                  decoration: BoxDecoration(
-                                    color: const Color(0xFFD32F2F),
-                                    borderRadius: BorderRadius.circular(12),
-                                  ),
-                                  child: const Icon(
-                                    Icons.delete_outline,
-                                    color: Colors.white,
-                                  ),
+                        );
+                      }
+          
+                      return ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 20,
+                          vertical: 10,
+                        ),
+                        itemCount: filteredList.length,
+                        itemBuilder: (context, index) {
+                          final history = filteredList[index];
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 20),
+                            child: Dismissible(
+                              key: ValueKey(history.id),
+                              direction: DismissDirection.endToStart,
+                              background: Container(
+                                alignment: Alignment.centerRight,
+                                padding: const EdgeInsets.only(right: 24),
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFD32F2F),
+                                  borderRadius: BorderRadius.circular(12),
                                 ),
-                                confirmDismiss: (_) =>
-                                    _confirmDelete(context, history),
-                                onDismissed: (_) =>
-                                    PreferencesService.deleteHistoryItem(
-                                      history.id,
-                                    ),
-                                child: Material(
-                                  color: Colors.transparent,
-                                  child: InkWell(
-                                    borderRadius: BorderRadius.circular(12),
-                                    onTap: () => _resendMessage(history),
-                                    onLongPress: () async {
-                                      final confirm = await _confirmDelete(
-                                        context,
-                                        history,
+                                child: const Icon(
+                                  Icons.delete_outline,
+                                  color: Colors.white,
+                                ),
+                              ),
+                              confirmDismiss: (_) =>
+                                  _confirmDelete(context, history),
+                              onDismissed: (_) =>
+                                  PreferencesService.deleteHistoryItem(
+                                    history.id,
+                                  ),
+                              child: Material(
+                                color: Colors.transparent,
+                                child: InkWell(
+                                  borderRadius: BorderRadius.circular(12),
+                                  onTap: () => _resendMessage(history),
+                                  onLongPress: () async {
+                                    final confirm = await _confirmDelete(
+                                      context,
+                                      history,
+                                    );
+                                    if (confirm) {
+                                      await PreferencesService.deleteHistoryItem(
+                                        history.id,
                                       );
-                                      if (confirm) {
-                                        await PreferencesService.deleteHistoryItem(
-                                          history.id,
-                                        );
-                                      }
-                                    },
-                                    child: Row(
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.start,
-                                      children: [
-                                        Padding(
-                                          padding: const EdgeInsets.only(
-                                            top: 12.0,
-                                          ),
-                                          child: const Icon(
-                                            Icons.chat_bubble_outline_rounded,
-                                            color: Color(0xFFF69346),
-                                            size: 26,
-                                          ),
+                                    }
+                                  },
+                                  child: Row(
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
+                                    children: [
+                                      Padding(
+                                        padding: const EdgeInsets.only(
+                                          top: 12.0,
                                         ),
-                                        const SizedBox(width: 15),
-                                        Expanded(
-                                          child: Column(
-                                            crossAxisAlignment:
-                                                CrossAxisAlignment.start,
-                                            children: [
-                                              _buildMessageTitle(history),
-                                              const SizedBox(height: 2),
-                                              Text(
-                                                history.transportAndLineName,
-                                                style: AppTheme
-                                                    .nunitoFamilySubtitle,
-                                              ),
-                                            ],
-                                          ),
+                                        child: const Icon(
+                                          Icons.chat_bubble_outline_rounded,
+                                          color: Color(0xFFF69346),
+                                          size: 26,
                                         ),
-                                      ],
-                                    ),
+                                      ),
+                                      const SizedBox(width: 15),
+                                      Expanded(
+                                        child: Column(
+                                          crossAxisAlignment:
+                                              CrossAxisAlignment.start,
+                                          children: [
+                                            _buildMessageTitle(history),
+                                            const SizedBox(height: 2),
+                                            Text(
+                                              history.transportAndLineName,
+                                              style: AppTheme
+                                                  .nunitoFamilySubtitle,
+                                            ),
+                                          ],
+                                        ),
+                                      ),
+                                    ],
                                   ),
                                 ),
                               ),
-                            );
-                          },
-                        );
-                      },
-                    ),
+                            ),
+                          );
+                        },
+                      );
+                    },
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }

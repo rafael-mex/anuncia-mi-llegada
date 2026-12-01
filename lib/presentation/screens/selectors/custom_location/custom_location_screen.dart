@@ -2,7 +2,7 @@ import 'package:anuncia_mi_llegada/config/connectivity/connectivity_service.dart
 import 'package:anuncia_mi_llegada/config/menu/custom_location_items.dart';
 import 'package:anuncia_mi_llegada/config/preferences/preferences_service.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/custom_location_screen_layout.dart';
-import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/implement_background.dart';
 import 'package:flutter/material.dart';
 
 class CustomLocationScreen extends StatelessWidget {
@@ -13,26 +13,18 @@ class CustomLocationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      //Implementación del backgroundColor
       backgroundColor: Colors.transparent,
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: isTrueDarkMode,
-        builder: (context, themeMode, _) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isDark ? null : AppTheme.backgroundColorLM,
-              gradient: isDark ? AppTheme.backgroundColorDM : null,
+      body: Stack(
+        children: [
+          //Implementación del backgroundColor
+          ImplementBackground(),
+          //----------------------------------
+          CustomLocationScreenLayout(
+            customLocationOptions: Center(
+              child: const _CustomLocationItemsView(),
             ),
-
-            //-------------------------------------
-            child: CustomLocationScreenLayout(
-              customLocationOptions: Center(child: const _CustomLocationItemsView()),
-            ),
-          );
-        },
+          ),
+        ],
       ),
     );
   }
@@ -100,9 +92,7 @@ class _CustomListTitle extends StatelessWidget {
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               mainAxisSize: MainAxisSize.min,
-                              children: [
-                                menuItem.title, menuItem.widget,
-                              ],
+                              children: [menuItem.title, menuItem.widget],
                             ),
                           ),
                         ],

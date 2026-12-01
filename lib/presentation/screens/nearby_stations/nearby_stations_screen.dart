@@ -4,6 +4,7 @@ import 'package:anuncia_mi_llegada/data/repositories/stations_repository.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/layouts/nearby_stations_screen_layout.dart';
 import 'package:anuncia_mi_llegada/presentation/widgets/shared/shared_buttons/custom_button.dart';
 import 'package:anuncia_mi_llegada/theme/app_theme.dart';
+import 'package:anuncia_mi_llegada/utils/implement_background.dart';
 import 'package:anuncia_mi_llegada/utils/nearby_station_actions.dart';
 import 'package:anuncia_mi_llegada/utils/send_message_helper.dart';
 import 'package:flutter/material.dart';
@@ -120,20 +121,13 @@ class _NearbyStationsScreenState extends State<NearbyStationsScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.transparent,
-      body: ValueListenableBuilder<ThemeMode>(
-        valueListenable: PreferencesService.isTrueDarkMode,
-        builder: (context, themeMode, _) {
-          final isDark = Theme.of(context).brightness == Brightness.dark;
-          return AnimatedContainer(
-            duration: const Duration(milliseconds: 500),
-            curve: Curves.easeInOut,
-            decoration: BoxDecoration(
-              color: isDark ? null : AppTheme.backgroundColorLM,
-              gradient: isDark ? AppTheme.backgroundColorDM : null,
-            ),
-            child: NearbyStationsScreenLayout(nearbyStationsView: _buildView()),
-          );
-        },
+      body: Stack(
+        children: [
+          //Implementación del Background
+          ImplementBackground(),
+          //-----------------------------
+          NearbyStationsScreenLayout(nearbyStationsView: _buildView()),
+        ],
       ),
     );
   }
